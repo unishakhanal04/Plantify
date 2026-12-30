@@ -15,6 +15,8 @@ interface AuthContextType {
   /** False until the saved session has been read in the browser. */
   ready: boolean;
   login: (session: AuthSession, options?: { remember?: boolean }) => void;
+  /** Shows saved profile changes everywhere at once. */
+  updateUser: (user: AuthUser) => void;
   /** Also empties the cart and saved plants, so the next person on this device does not see them. */
   logout: () => void;
 }
@@ -61,6 +63,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isAuthenticated: session !== null,
       ready,
       login: (next, { remember = true } = {}) => sessionStore.set(next, { temporary: !remember }),
+      updateUser: (user) => {
+        const current = sessionStore.getSnapshot();
+        if (current) sessionStore.update({ ...current, user });
+      },
       logout: () => {
         sessionStore.set(null);
         clearCart();
