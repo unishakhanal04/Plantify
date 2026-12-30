@@ -57,9 +57,9 @@ export default function RegisterPage() {
       story="Save your favorite plants, get tailored light and watering tips, and enjoy faster checkout on every order."
       note="Free Care Guide Included"
     >
-      <form noValidate onSubmit={handleSubmit(onSubmit)}>
-        <FormField id="fullName" label="Full name" autoComplete="name" placeholder="Aarav Shrestha" error={errors.fullName?.message} {...register("fullName")} />
-        <FormField id="email" label="Email address" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email?.message} {...register("email")} />
+      <form noValidate autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
+        <FormField id="fullName" label="Full name" autoComplete="off" placeholder="Enter your full name" error={errors.fullName?.message} {...register("fullName")} />
+        <FormField id="email" label="Email address" type="email" autoComplete="off" placeholder="you@example.com" error={errors.email?.message} {...register("email")} />
         <FormField id="password" label="Password" type="password" autoComplete="new-password" placeholder="Create a password" hint="Use at least 8 characters." error={errors.password?.message} {...register("password")} />
         <FormField id="confirmPassword" label="Confirm password" type="password" autoComplete="new-password" placeholder="Repeat your password" error={errors.confirmPassword?.message} {...register("confirmPassword")} />
         <label className="mb-5 flex items-start gap-2.5 text-sm text-muted">
