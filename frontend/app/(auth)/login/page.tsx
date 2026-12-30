@@ -56,13 +56,14 @@ export default function LoginPage() {
       story="Your quiet corner for tracking plant deliveries, saving wishlist foliage, and reading tailored care notes."
       note="7-Day Healthy Arrival"
     >
-      <form noValidate onSubmit={handleSubmit(onSubmit)}>
-        <FormField id="email" label="Email address" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email?.message} {...register("email")} />
+      <form noValidate autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
+        <FormField id="email" label="Email address" type="email" autoComplete="off" placeholder="you@example.com" error={errors.email?.message} {...register("email")} />
         <FormField
           id="password"
           label="Password"
           type="password"
-          autoComplete="current-password"
+          // Browsers ignore "off" on passwords and would fill in the last account used here.
+          autoComplete="new-password"
           placeholder="Enter your password"
           action={
             <Link href="/info/forgot-password" className="text-xs font-medium text-forest hover:underline">
