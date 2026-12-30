@@ -10,10 +10,11 @@ It was built as a 6th-semester User Experience project from our own Figma design
 
 - Browse 21 products in 5 categories, with search, price filter and sorting
 - See light, water, pet safety and stock details for each product
-- Save plants for later and keep a cart, with or without an account
-- Register, sign in and check out with cash on delivery
+- Save plants for later, with or without an account
+- Register or sign in to add plants to the cart and check out with cash on delivery
 - See an order confirmation, order history and order status
 - Use a dashboard with their plants, today's care tasks, recent orders and account details
+- Change their name, email, care notes and password in Settings
 - Switch between light and dark themes on phone, tablet or desktop
 
 **Admins**
@@ -84,8 +85,8 @@ These passwords are for local use only. Change the admin password before putting
 
 ## Trying the whole flow
 
-1. Add a plant to the cart and choose **Proceed to Checkout**.
-2. Register, sign in, fill in the delivery details and place the order.
+1. Choose **Add to Cart** on a plant, then register and sign in when asked.
+2. Add the plant, choose **Proceed to Checkout**, fill in the delivery details and place the order.
 3. Open **My Orders** to see its status.
 4. In a private window, sign in as the admin and mark the order **In Transit**.
 5. Refresh **My Orders** to see the new status.
@@ -151,6 +152,8 @@ All addresses start with `/api/v1`.
 | POST | `/auth/register` | Create an account | Everyone |
 | POST | `/auth/login` | Sign in | Everyone |
 | GET | `/auth/whoami` | Get your profile | Signed in |
+| PATCH | `/auth/profile` | Change your name, email or care notes | Signed in |
+| PATCH | `/auth/password` | Change your password | Signed in |
 | GET | `/products` | List products, with `search`, `category`, `minPrice`, `maxPrice`, `sort`, `page` and `limit` | Everyone |
 | GET | `/products/:slug` | Get one product | Everyone |
 | GET | `/categories` | List categories | Everyone |
@@ -175,11 +178,3 @@ All addresses start with `/api/v1`.
 - Placing an order reduces stock. Cancelling it puts the stock back.
 - The server works out every total, so prices cannot be changed in the browser.
 - Customers can only open their own orders.
-
-## Current limits
-
-- Cash on delivery is the only payment method.
-- The site does not send emails, including newsletters and order confirmations.
-- Password reset and profile editing are not available yet.
-- Contact details are samples. Change them in `frontend/lib/info-pages.ts`.
-- Starting sales numbers, used by "Most popular", are sample data.
