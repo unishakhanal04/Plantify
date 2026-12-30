@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { AuthRequest } from "../middlewares/authorized.middleware";
-import { getUserById, loginUser, registerUser } from "../services/user.services";
+import { changePassword, changeProfile, getUserById, loginUser, registerUser } from "../services/user.services";
 import { sendSuccess } from "../utils/apihelper.util";
 
 export const register = async (req: Request, res: Response, next: NextFunction) => {
@@ -22,6 +22,23 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
 export const whoami = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     sendSuccess(res, await getUserById(req.user!.userId), "User retrieved successfully");
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const updateProfile = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    sendSuccess(res, await changeProfile(req.user!.userId, req.body), "Your details are saved.");
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const updatePassword = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    await changePassword(req.user!.userId, req.body);
+    sendSuccess(res, null, "Your password is changed.");
   } catch (err) {
     next(err);
   }

@@ -4,7 +4,7 @@ import { CONSTANTS } from "../config/constant";
 import { HttpException } from "../exceptions/http-exception";
 import { IUserDocument } from "../models/user.model";
 import { UserRepository } from "../repositories/user.repository";
-import { JwtPayload, LoginDTO, PublicUser, RegisterDTO } from "../types/user.type";
+import { ChangePasswordDTO, JwtPayload, LoginDTO, PublicUser, RegisterDTO, UpdateProfileDTO } from "../types/user.type";
 import { clearLoginAttempts, countLoginAttempt } from "../utils/login-limiter.util";
 import { isDuplicateKeyError } from "../utils/mongo.util";
 
@@ -47,10 +47,46 @@ export const loginUser = async (dto: LoginDTO) => {
   return createAuthResponse(user);
 };
 
-export const getUserById = async (userId: string) => {
+const findUser = async (userId: string) => {
   const user = await UserRepository.findById(userId);
   if (!user) {
     throw new HttpException(401, "This account no longer exists.");
   }
-  return toPublicUser(user);
+  return user;
+};
+
+export const getUserById = async (userId: string) => toPublicUser(await findUser(userId));
+
+/** Shares the sign-in limit, so an open session cannot be used to guess the password. */
+const confirmPassword = async (user: IUserDocument, password: string) => {
+  countLoginAttempt(user.email);
+  if (!(await bcrypt.compare(password, user.password))) {
+    const message = "Your current password is incorrect.";
+    throw new HttpException(400, message, { currentPassword: message });
+  }
+  clearLoginAttempts(user.email);
+};
+
+export const changeProfile = async (userId: string, { fullName, email, careNotes, currentPassword }: UpdateProfileDTO) => {
+  const user = await findUser(userId);
+  // The email is used to sign in, so changing it needs the password.
+  if (email !== user.email) await confirmPassword(user, currentPassword);
+
+  user.set({ fullName, email, careNotes });
+  try {
+    return toPublicUser(await user.save());
+  } catch (error) {
+    if (isDuplicateKeyError(error)) {
+      const message = "Another account already uses this email.";
+      throw new HttpException(409, message, { email: message });
+    }
+    throw error;
+  }
+};
+
+export const changePassword = async (userId: string, { currentPassword, newPassword }: ChangePasswordDTO) => {
+  const user = await findUser(userId);
+  await confirmPassword(user, currentPassword);
+  user.password = await bcrypt.hash(newPassword, CONSTANTS.BCRYPT_ROUNDS);
+  await user.save();
 };

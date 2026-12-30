@@ -17,6 +17,10 @@ const isValidBirthDate = (value: unknown): value is string => {
 
 const normaliseEmail = (email: string) => email.trim().toLowerCase();
 
+// bcrypt only reads the first 72 bytes, so longer passwords would be silently cut.
+const isValidNewPassword = (value: unknown): value is string =>
+  typeof value === "string" && value.length >= 8 && Buffer.byteLength(value) <= 72;
+
 const fail = (next: NextFunction, errors: Errors) =>
   next(new HttpException(400, Object.values(errors)[0], errors));
 
@@ -27,8 +31,7 @@ export const validateRegister = (req: Request, _res: Response, next: NextFunctio
   const name = typeof fullName === "string" ? fullName.trim() : "";
   if (name.length < 2 || name.length > 80) errors.fullName = "Full name must be 2 to 80 characters.";
   if (!isValidEmail(email)) errors.email = "Enter a valid email address.";
-  // bcrypt only reads the first 72 bytes, so longer passwords would be silently cut.
-  if (typeof password !== "string" || password.length < 8 || Buffer.byteLength(password) > 72) {
+  if (!isValidNewPassword(password)) {
     errors.password = "Password must be 8 to 72 characters.";
   }
   if (dateOfBirth !== undefined && !isValidBirthDate(dateOfBirth)) errors.dateOfBirth = "Enter a valid date of birth.";
@@ -41,6 +44,36 @@ export const validateRegister = (req: Request, _res: Response, next: NextFunctio
     dateOfBirth,
     careNotes: careNotes === true,
   };
+  next();
+};
+
+export const validateProfile = (req: Request, _res: Response, next: NextFunction) => {
+  const { fullName, email, careNotes, currentPassword } = (req.body ?? {}) as Record<string, unknown>;
+  const errors: Errors = {};
+
+  const name = typeof fullName === "string" ? fullName.trim() : "";
+  if (name.length < 2 || name.length > 80) errors.fullName = "Full name must be 2 to 80 characters.";
+  if (!isValidEmail(email)) errors.email = "Enter a valid email address.";
+  if (Object.keys(errors).length > 0) return fail(next, errors);
+
+  req.body = {
+    fullName: name,
+    email: normaliseEmail(email as string),
+    careNotes: careNotes === true,
+    currentPassword: typeof currentPassword === "string" ? currentPassword : "",
+  };
+  next();
+};
+
+export const validatePasswordChange = (req: Request, _res: Response, next: NextFunction) => {
+  const { currentPassword, newPassword } = (req.body ?? {}) as Record<string, unknown>;
+  const errors: Errors = {};
+
+  if (typeof currentPassword !== "string" || !currentPassword) errors.currentPassword = "Enter your current password.";
+  if (!isValidNewPassword(newPassword)) errors.newPassword = "Password must be 8 to 72 characters.";
+  if (Object.keys(errors).length > 0) return fail(next, errors);
+
+  req.body = { currentPassword, newPassword };
   next();
 };
 

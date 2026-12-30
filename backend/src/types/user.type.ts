@@ -24,6 +24,18 @@ export interface LoginDTO {
   password: string;
 }
 
+export interface UpdateProfileDTO {
+  fullName: string;
+  email: string;
+  careNotes: boolean;
+  currentPassword: string;
+}
+
+export interface ChangePasswordDTO {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export interface JwtPayload {
   userId: string;
   email: string;
