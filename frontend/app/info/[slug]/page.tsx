@@ -3,42 +3,92 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonClass } from "../../../components/common/Button";
 import PageFrame from "../../../components/common/PageFrame";
-
-// Placeholders until the shop's real contact details and policies are written.
-const pages: Record<string, { title: string; body: string }> = {
-  "contact-us": { title: "Contact Us", body: "Our contact details are being prepared and will appear here soon." },
-  "care-support": { title: "Care Support", body: "Personal care support is on its way. Until then, the care guide on our homepage covers light, water and repotting." },
-  "delivery-guide": { title: "Delivery Guide", body: "Delivery areas, times and costs will be listed here before we open for orders." },
-  "7-day-guarantee": { title: "7-Day Guarantee", body: "The full terms of our healthy arrival guarantee will be published here before we open for orders." },
-  "privacy-policy": { title: "Privacy Policy", body: "Our privacy policy is being written and will be published here." },
-  "terms-of-service": { title: "Terms of Service", body: "Our terms of service are being written and will be published here." },
-  "forgot-password": { title: "Forgot your password?", body: "Password reset is not available yet. We are working on it." },
-};
+import CareGuide from "../../../components/home/CareGuide";
+import { CONTACT, infoPages } from "../../../lib/info-pages";
 
 type Props = { params: Promise<{ slug: string }> };
+
+const contactLink = "font-semibold text-forest underline underline-offset-4";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return Object.keys(pages).map((slug) => ({ slug }));
+  return Object.keys(infoPages).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: pages[(await params).slug]?.title };
+  return { title: infoPages[(await params).slug]?.title };
+}
+
+function ContactDetails() {
+  const details = [
+    { label: "Email", value: <a href={`mailto:${CONTACT.email}`} className={contactLink}>{CONTACT.email}</a> },
+    { label: "Phone", value: <a href={`tel:+977${CONTACT.phone}`} className={contactLink}>{CONTACT.phone}</a> },
+    { label: "Address", value: CONTACT.address },
+    { label: "Open", value: CONTACT.hours },
+  ];
+
+  return (
+    <dl className="grid gap-5 sm:grid-cols-2">
+      {details.map(({ label, value }) => (
+        <div key={label}>
+          <dt className="text-sm text-muted">{label}</dt>
+          <dd className="break-words">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 export default async function InfoPage({ params }: Props) {
-  const page = pages[(await params).slug];
+  const { slug } = await params;
+  const page = infoPages[slug];
   if (!page) notFound();
+
+  const isContact = slug === "contact-us";
 
   return (
     <PageFrame>
-      <div className="max-w-lg">
-        <h1 className="headline">{page.title}</h1>
-        <p className="mb-6 mt-4">{page.body}</p>
-        <Link href="/" className={buttonClass()}>
-          Back to Shop
-        </Link>
+      <div className="grid w-full gap-8 self-start lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12">
+        <div>
+          <h1 className="headline">{page.title}</h1>
+          <p className="mt-4 max-w-lg">{page.intro}</p>
+          {page.updated && <p className="mt-3 text-sm text-muted">Last updated {page.updated}</p>}
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Link href="/" className={buttonClass()}>
+              Back to Shop
+            </Link>
+            {page.sections && !isContact && (
+              <Link href="/info/contact-us" className={buttonClass("outline")}>
+                Contact Us
+              </Link>
+            )}
+          </div>
+          {slug === "care-support" && (
+            <div className="mt-6">
+              <CareGuide />
+            </div>
+          )}
+        </div>
+
+        {page.sections && (
+          <div className="space-y-8 rounded-sm bg-surface p-6 sm:p-8">
+            {isContact && <ContactDetails />}
+            {page.sections.map((section) => (
+              <section key={section.heading}>
+                <h2 className="mb-2 font-display text-2xl text-forest">{section.heading}</h2>
+                {section.text && <p className="max-w-[75ch]">{section.text}</p>}
+                {section.points && (
+                  <ul className="max-w-[75ch] list-disc space-y-1.5 pl-5 marker:text-sage">
+                    {section.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
+          </div>
+        )}
       </div>
     </PageFrame>
   );
