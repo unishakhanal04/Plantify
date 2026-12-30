@@ -1,0 +1,53 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import Icon from "./Icon";
+
+interface DialogProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  variant?: "drawer" | "modal";
+  children: React.ReactNode;
+}
+
+const variants = {
+  drawer: "ml-auto mr-0 h-dvh max-h-none w-full max-w-md",
+  modal: "m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl rounded-sm",
+};
+
+/** Native <dialog>: the browser handles focus trapping, Escape and focus return. */
+export default function Dialog({ open, onClose, title, variant = "drawer", children }: DialogProps) {
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className={`bg-page text-ink ${variants[variant]}`}
+    >
+      {open && (
+        <div className="flex h-full flex-col">
+          <div className="flex items-center justify-between border-b border-line px-6 py-4">
+            <h2 className="font-display text-2xl text-forest">{title}</h2>
+            <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 grid size-11 place-items-center text-forest">
+              <Icon name="close" />
+            </button>
+          </div>
+          {children}
+        </div>
+      )}
+    </dialog>
+  );
+}

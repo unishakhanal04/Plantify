@@ -1,0 +1,24 @@
+import { Order, OrderStatus } from "./dashboard.types";
+import { Product } from "./product.types";
+
+export interface AdminOverviewData {
+  processing: number;
+  inTransit: number;
+  delivered: number;
+  deliveredSales: number;
+  customers: number;
+  lowStock: Product[];
+}
+
+export interface AdminOrderList {
+  items: Order[];
+  meta: { page: number; limit: number; total: number };
+}
+
+export interface AdminOrderQuery {
+  status: OrderStatus | "";
+  search: string;
+  page: number;
+}
+
+export type ProductInput = Pick<Product, "name" | "description" | "price" | "category" | "image" | "stock" | "featured" | "light" | "water">;
