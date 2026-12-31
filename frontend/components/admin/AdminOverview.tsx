@@ -52,7 +52,7 @@ function Overview({ token }: { token: string }) {
             <div className="min-w-0">
               <p className="text-sm text-muted">
                 {stat.href ? (
-                  <Link href={stat.href} className="after:absolute after:inset-0 hover:underline">
+                  <Link href={stat.href} className="card-link after:absolute after:inset-0 hover:underline">
                     {stat.label}
                   </Link>
                 ) : (
