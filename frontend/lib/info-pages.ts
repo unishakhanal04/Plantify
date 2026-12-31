@@ -164,7 +164,7 @@ export const infoPages: Record<string, InfoPage> = {
       },
       {
         heading: "Your choices",
-        text: "Contact us to see, correct or delete your information. We may need to keep records of past orders.",
+        text: "You can change your name, email, care notes and password in Settings. Contact us to see or delete your information. We may need to keep records of past orders.",
       },
     ],
   },
