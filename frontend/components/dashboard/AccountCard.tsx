@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useAuth } from "../../contexts/AuthContext";
 import { useToast } from "../../contexts/ToastContext";
 import { formatDate } from "../../lib/format";
 import { AuthUser } from "../../types/auth.types";
-import Button from "../common/Button";
+import Button, { buttonClass } from "../common/Button";
 
 export default function AccountCard({ user }: { user: AuthUser }) {
   const { logout } = useAuth();
@@ -30,6 +31,9 @@ export default function AccountCard({ user }: { user: AuthUser }) {
           </div>
         ))}
       </dl>
+      <Link href="/settings" className={buttonClass("solid", "mb-3 w-full px-6")}>
+        Edit details
+      </Link>
       <Button
         variant="outline"
         onClick={() => {
