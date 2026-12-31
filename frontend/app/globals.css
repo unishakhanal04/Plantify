@@ -77,6 +77,12 @@
     cursor: pointer;
   }
 
+  /* Everything clickable turns one shade darker while it is pressed. */
+  :is(button:not(:disabled), a[href], summary, select):not(.card-link):active,
+  li:has(> * .card-link:active) {
+    filter: brightness(0.85);
+  }
+
   :focus-visible {
     outline: 2px solid var(--forest);
     outline-offset: 2px;

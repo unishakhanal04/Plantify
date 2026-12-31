@@ -1,5 +1,6 @@
+// Pressing goes back to the normal colour, which globals.css then darkens. The hover colour is lighter.
 const variants = {
-  solid: "bg-solid text-white not-disabled:hover:bg-solid-hover not-disabled:hover:text-on-solid-hover",
+  solid: "bg-solid text-white not-disabled:hover:bg-solid-hover not-disabled:hover:text-on-solid-hover not-disabled:active:bg-solid not-disabled:active:text-white",
   outline: "border border-forest text-forest not-disabled:hover:border-solid not-disabled:hover:bg-solid not-disabled:hover:text-white",
   light: "bg-[#f7f6ef] text-[#31563c] not-disabled:hover:bg-[#e5ebdd]",
 };
