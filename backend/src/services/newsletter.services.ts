@@ -1,17 +1,20 @@
-import { HttpException } from "../exceptions/http-exception";
 import { NewsletterRepository } from "../repositories/newsletter.repository";
+import { SubscriberQuery } from "../types/newsletter.type";
 import { isDuplicateKeyError } from "../utils/mongo.util";
 
 export const NewsletterService = {
+  /** Joining twice is not an error, and the answer does not show who is already on the list. */
   async subscribe(email: string) {
     try {
-      const subscriber = await NewsletterRepository.create(email);
-      return { email: subscriber.email };
+      await NewsletterRepository.create(email);
     } catch (error) {
-      if (isDuplicateKeyError(error)) {
-        throw new HttpException(409, "This email is already subscribed.");
-      }
-      throw error;
+      if (!isDuplicateKeyError(error)) throw error;
     }
+    return { email };
+  },
+
+  async getSubscribers(query: SubscriberQuery) {
+    const { items, total } = await NewsletterRepository.findAll(query);
+    return { items, meta: { page: query.page, limit: query.limit, total } };
   },
 };

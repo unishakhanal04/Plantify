@@ -5,7 +5,7 @@ import { sendSuccess } from "../utils/apihelper.util";
 export const subscribe = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const subscriber = await NewsletterService.subscribe(req.body.email);
-    sendSuccess(res, subscriber, "Thank you, you are on the list.", 201);
+    sendSuccess(res, subscriber, "Thank you, you are on the list.");
   } catch (err) {
     next(err);
   }

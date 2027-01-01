@@ -35,7 +35,7 @@ export default function Newsletter() {
           Let&apos;s Talk
         </h2>
         <p className="max-w-md text-pretty text-[#e5ebdd]">
-          Be the first to know about seasonal arrivals, repotting workshops, and practical care notes.
+          Leave your email to join our list for future news about seasonal arrivals and practical plant care.
         </p>
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="mt-2 w-full max-w-md">
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -54,7 +54,7 @@ export default function Newsletter() {
             </Button>
           </div>
           <p id="newsletter-feedback" role="status" className={`text-sm ${errors.email || done ? "mt-3" : ""} ${errors.email ? "text-[#ffc7ab]" : "text-[#e5ebdd]"}`}>
-            {errors.email?.message ?? (done && "Thank you for subscribing to Plantify notes.")}
+            {errors.email?.message ?? (done && "Thank you, you are on the list. Your email address is saved.")}
           </p>
         </form>
       </div>
