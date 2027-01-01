@@ -4,7 +4,7 @@ import { ProductListQuery } from "../types/product.type";
 
 export const ProductService = {
   async getProducts(query: ProductListQuery) {
-    const { items, total } = await ProductRepository.findProducts(query);
+    const [{ items, total }, hasSales] = await Promise.all([ProductRepository.findProducts(query), ProductRepository.hasSales()]);
     return {
       items,
       meta: {
@@ -12,6 +12,8 @@ export const ProductService = {
         limit: query.limit,
         total,
         totalPages: Math.max(1, Math.ceil(total / query.limit)),
+        // The shop only offers "Most popular" once something has been sold.
+        hasSales,
       },
     };
   },

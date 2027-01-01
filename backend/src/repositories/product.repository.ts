@@ -5,7 +5,7 @@ import { escapeRegex } from "../utils/mongo.util";
 // _id is the tie-breaker so paging stays stable when the main key is equal.
 const SORT_OPTIONS: Record<ProductSort, Record<string, 1 | -1>> = {
   featured: { featured: -1, _id: 1 },
-  popular: { sold: -1, _id: 1 },
+  popular: { sold: -1, featured: -1, _id: 1 },
   newest: { createdAt: -1, _id: -1 },
   "price-asc": { price: 1, _id: 1 },
   "price-desc": { price: -1, _id: 1 },
@@ -39,6 +39,19 @@ export const ProductRepository = {
     ]);
 
     return { items, total };
+  },
+
+  async hasSales() {
+    return Boolean(await ProductModel.exists({ sold: { $gt: 0 } }));
+  },
+
+  /** Sets every product's sales to the given counts, or 0 when it has none. */
+  async replaceSales(counts: Map<string, number>) {
+    const products = await ProductModel.find().select("_id").lean();
+    await ProductModel.bulkWrite(
+      products.map(({ _id }) => ({ updateOne: { filter: { _id }, update: { $set: { sold: counts.get(_id.toString()) ?? 0 } }, timestamps: false } }))
+    );
+    return products.length;
   },
 
   async findByIds(ids: string[]) {

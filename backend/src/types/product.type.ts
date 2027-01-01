@@ -10,7 +10,7 @@ export interface IProduct {
   image: string;
   stock: number;
   featured: boolean;
-  /** Units sold so far, used to sort by popularity. */
+  /** Units in real orders that were not cancelled, used to sort by popularity. */
   sold: number;
   light?: string;
   water?: string;

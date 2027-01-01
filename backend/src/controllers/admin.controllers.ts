@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { AdminService } from "../services/admin.services";
+import { NewsletterService } from "../services/newsletter.services";
 import { ORDER_STATUSES, OrderStatus } from "../types/order.type";
 import { sendSuccess } from "../utils/apihelper.util";
 
@@ -20,16 +21,24 @@ const id = (req: Request) => String(req.params.id);
 
 export const getOverview = handle(() => AdminService.getOverview(), "Overview retrieved");
 
-export const getAllOrders = handle((req) => {
-  const { status, search, page } = req.query;
+const readList = ({ query: { search, page } }: Request) => {
   const pageNumber = Number(page);
-  return AdminService.getOrders({
+  return {
     page: Number.isInteger(pageNumber) && pageNumber > 0 ? pageNumber : 1,
     limit: PAGE_SIZE,
-    status: ORDER_STATUSES.includes(status as OrderStatus) ? (status as OrderStatus) : undefined,
     search: typeof search === "string" && search.trim() ? search.trim().slice(0, 80) : undefined,
+  };
+};
+
+export const getAllOrders = handle((req) => {
+  const { status } = req.query;
+  return AdminService.getOrders({
+    ...readList(req),
+    status: ORDER_STATUSES.includes(status as OrderStatus) ? (status as OrderStatus) : undefined,
   });
 }, "Orders retrieved");
+
+export const getSubscribers = handle((req) => NewsletterService.getSubscribers(readList(req)), "Subscribers retrieved");
 
 export const changeOrderStatus = handle(
   (req) => AdminService.changeOrderStatus(id(req), req.body.status, req.body.estimatedDelivery),

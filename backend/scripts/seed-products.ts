@@ -14,24 +14,18 @@ const categories = [
   { slug: "planters", name: "Pots and Planters", description: "Breathable pots in clay and stone.", order: 5 },
 ];
 
-// Sample sales figures, so "Most popular" has something to sort by.
-const sold: Record<string, number> = {
-  monstera: 142, "snake-plant": 128, "peace-lily": 96, "areca-palm": 61, "zz-plant": 74, haworthia: 88, anthurium: 57,
-  "rubber-plant": 49, "spider-plant": 105, "fiddle-leaf": 33, "ficus-ginseng": 27, aloe: 112, "blue-cactus": 38,
-  echeveria: 91, "flowering-cactus": 42, "terracotta-pot": 134, "stone-planter": 45, bougainvillea: 69, marigold: 118,
-  hibiscus: 83, heather: 24,
-};
+// Sales are left out: they only come from real orders, and seeding again must not reset them.
+type StarterProduct = Omit<IProduct, "sold">;
 
 const plant = (
   slug: string, name: string, category: string, price: number, stock: number, featured: boolean,
   description: string, light?: string, water?: string, petSafe?: boolean
-): IProduct => ({
+): StarterProduct => ({
   slug, name, category, price, stock, featured, description, light, water, petSafe,
-  sold: sold[slug] ?? 0,
   image: `/images/${slug}.jpg`,
 });
 
-const products: IProduct[] = [
+const products: StarterProduct[] = [
   plant("monstera", "Monstera Deliciosa", "indoor", 1200, 12, true, "Iconic split leaves that grow larger and more dramatic every year.", "Bright, indirect light", "Every 1 to 2 weeks", false),
   plant("snake-plant", "Snake Plant", "indoor", 850, 15, true, "Upright, architectural leaves and an exceptionally easy temperament.", "Low to bright light", "Every 2 to 3 weeks", false),
   plant("peace-lily", "Peace Lily", "indoor", 950, 12, true, "Soft white blooms above deep green, arching leaves.", "Medium, indirect light", "About once a week", false),
