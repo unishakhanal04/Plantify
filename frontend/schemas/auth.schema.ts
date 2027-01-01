@@ -26,3 +26,16 @@ export const loginSchema = z.object({
 });
 
 export type LoginFormData = z.infer<typeof loginSchema>;
+
+export const forgotPasswordSchema = z.object({ email: emailSchema });
+
+export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z
+  .object({ newPassword: newPasswordSchema, confirmPassword: z.string().min(1, "Repeat your password.") })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Your passwords do not match.",
+    path: ["confirmPassword"],
+  });
+
+export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;

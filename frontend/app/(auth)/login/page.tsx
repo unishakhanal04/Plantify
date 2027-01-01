@@ -52,9 +52,8 @@ export default function LoginPage() {
     <AuthShell
       title="Welcome back"
       intro="Sign in to view your orders, saved plants, and watering reminders."
-      image={{ src: "/images/reading-corner.jpg", alt: "Sunlit room with a white armchair among plants" }}
-      story="Your quiet corner for tracking plant deliveries, saving wishlist foliage, and reading tailored care notes."
-      note="7-Day Healthy Arrival"
+      image={{ src: "/images/login-plant-shop.jpg", alt: "Bright indoor plant shop filled with leafy houseplants" }}
+      story="Your quiet corner for tracking plant deliveries, saving wishlist foliage, and checking your watering reminders."
     >
       <form noValidate autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
         <FormField id="email" label="Email address" type="email" autoComplete="off" placeholder="you@example.com" error={errors.email?.message} {...register("email")} />
@@ -66,7 +65,7 @@ export default function LoginPage() {
           autoComplete="new-password"
           placeholder="Enter your password"
           action={
-            <Link href="/info/forgot-password" className="text-xs font-medium text-forest hover:underline">
+            <Link href="/forgot-password" className="text-xs font-medium text-forest hover:underline">
               Forgot password?
             </Link>
           }

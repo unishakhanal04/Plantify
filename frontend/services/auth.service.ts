@@ -18,6 +18,14 @@ export const authService = {
     });
   },
 
+  forgotPassword(email: string) {
+    return apiFetch<null>("/api/v1/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) });
+  },
+
+  resetPassword(token: string, newPassword: string) {
+    return apiFetch<null>("/api/v1/auth/reset-password", { method: "POST", body: JSON.stringify({ token, newPassword }) });
+  },
+
   updateProfile(token: string, profile: ProfileFormData) {
     return apiFetch<AuthUser>("/api/v1/auth/profile", { method: "PATCH", token, body: JSON.stringify(profile) });
   },
