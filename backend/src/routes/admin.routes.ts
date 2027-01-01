@@ -5,6 +5,7 @@ import {
   deleteProduct,
   getAllOrders,
   getOverview,
+  getSubscribers,
   updateProduct,
   uploadImage,
 } from "../controllers/admin.controllers";
@@ -18,6 +19,7 @@ router.use(authorize, adminOnly);
 router.get("/overview", getOverview);
 router.get("/orders", getAllOrders);
 router.patch("/orders/:id", validateOrderStatus, changeOrderStatus);
+router.get("/subscribers", getSubscribers);
 router.post("/products", validateNewProduct, createProduct);
 router.patch("/products/:id", validateProductChanges, updateProduct);
 router.delete("/products/:id", deleteProduct);

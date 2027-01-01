@@ -21,4 +21,15 @@ export interface AdminOrderQuery {
   page: number;
 }
 
+export interface Subscriber {
+  _id: string;
+  email: string;
+  createdAt: string;
+}
+
+export interface SubscriberList {
+  items: Subscriber[];
+  meta: { page: number; limit: number; total: number };
+}
+
 export type ProductInput = Pick<Product, "name" | "description" | "price" | "category" | "image" | "stock" | "featured" | "light" | "water">;

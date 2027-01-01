@@ -11,6 +11,7 @@ const navLinks = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/products", label: "Products" },
+  { href: "/admin/subscribers", label: "Subscribers" },
 ];
 
 function NotAllowed() {
@@ -44,7 +45,7 @@ export default function AdminShell({ children }: { children: (token: string) => 
                   <Brand />
                   <span className="rounded-full bg-tint px-3 text-xs font-semibold leading-6 text-forest">Admin</span>
                 </div>
-                <nav aria-label="Admin" className="flex gap-6 sm:gap-8 max-md:order-last max-md:w-full">
+                <nav aria-label="Admin" className="flex flex-wrap gap-x-4 sm:gap-x-8 md:gap-x-5 lg:gap-x-8 max-md:order-last max-md:w-full">
                   {navLinks.map((link) => (
                     <Link
                       key={link.href}
