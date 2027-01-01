@@ -7,6 +7,11 @@ export interface IUser {
   dateOfBirth?: Date;
   careNotes: boolean;
   role: UserRole;
+  /** Goes up when the password is reset, which ends every earlier sign-in. */
+  tokenVersion: number;
+  /** SHA-256 of the emailed token. The token itself is never stored. */
+  resetTokenHash?: string;
+  resetTokenExpiresAt?: Date;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -36,10 +41,17 @@ export interface ChangePasswordDTO {
   newPassword: string;
 }
 
+export interface ResetPasswordDTO {
+  token: string;
+  newPassword: string;
+}
+
 export interface JwtPayload {
   userId: string;
   email: string;
   role: UserRole;
+  /** Missing on tokens made before password reset existed, which count as version 0. */
+  version?: number;
 }
 
 export interface PublicUser {

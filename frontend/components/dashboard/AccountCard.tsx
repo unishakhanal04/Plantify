@@ -15,11 +15,11 @@ export default function AccountCard({ user }: { user: AuthUser }) {
     { label: "Full name", value: user.fullName },
     { label: "Email address", value: user.email },
     ...(user.createdAt ? [{ label: "Member since", value: formatDate(user.createdAt) }] : []),
-    { label: "Plant care notes", value: user.careNotes ? "Subscribed" : "Not subscribed" },
+    { label: "Plant care notes", value: user.careNotes ? "Interested" : "Not interested" },
   ];
 
   return (
-    <section id="account" aria-labelledby="account-title" className="rounded-lg bg-surface p-6">
+    <section id="account" aria-labelledby="account-title" className="scroll-mt-28 rounded-lg border border-line bg-surface p-6 shadow-[0_8px_24px_-20px_rgb(48_43_61_/_0.45)]">
       <h2 id="account-title" className="mb-4 font-display text-2xl text-forest">
         My Account
       </h2>

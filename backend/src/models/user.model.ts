@@ -11,6 +11,9 @@ const userSchema = new Schema<IUser>(
     dateOfBirth: { type: Date },
     careNotes: { type: Boolean, default: false },
     role: { type: String, enum: ["user", "admin"], default: "user", required: true },
+    tokenVersion: { type: Number, default: 0 },
+    resetTokenHash: { type: String, select: false, index: { sparse: true } },
+    resetTokenExpiresAt: { type: Date, select: false },
   },
   { timestamps: true }
 );

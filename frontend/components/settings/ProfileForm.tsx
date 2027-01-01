@@ -59,7 +59,7 @@ export default function ProfileForm({ user, token }: { user: AuthUser; token: st
         )}
         <label className="mb-5 flex items-start gap-2.5 text-sm text-muted">
           <input type="checkbox" className="mt-1 size-4 accent-solid" {...register("careNotes")} />
-          Send me seasonal plant care notes and new arrivals.
+          I am interested in seasonal plant care notes and new arrivals.
         </label>
         {errors.root && (
           <p role="alert" className="mb-4 text-sm text-danger">

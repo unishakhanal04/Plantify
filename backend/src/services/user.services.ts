@@ -18,7 +18,7 @@ const toPublicUser = (user: IUserDocument): PublicUser => ({
 });
 
 const createAuthResponse = (user: IUserDocument) => {
-  const payload: JwtPayload = { userId: user._id.toString(), email: user.email, role: user.role };
+  const payload: JwtPayload = { userId: user._id.toString(), email: user.email, role: user.role, version: user.tokenVersion };
   const token = jwt.sign(payload, CONSTANTS.JWT_SECRET, {
     expiresIn: CONSTANTS.JWT_EXPIRES_IN,
   } as jwt.SignOptions);
@@ -72,6 +72,8 @@ export const changeProfile = async (userId: string, { fullName, email, careNotes
   // The email is used to sign in, so changing it needs the password.
   if (email !== user.email) await confirmPassword(user, currentPassword);
 
+  // A reset link sent to the old address must stop working.
+  if (email !== user.email) user.set({ resetTokenHash: undefined, resetTokenExpiresAt: undefined });
   user.set({ fullName, email, careNotes });
   try {
     return toPublicUser(await user.save());
@@ -88,5 +90,6 @@ export const changePassword = async (userId: string, { currentPassword, newPassw
   const user = await findUser(userId);
   await confirmPassword(user, currentPassword);
   user.password = await bcrypt.hash(newPassword, CONSTANTS.BCRYPT_ROUNDS);
+  user.set({ resetTokenHash: undefined, resetTokenExpiresAt: undefined });
   await user.save();
 };
