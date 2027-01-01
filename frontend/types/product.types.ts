@@ -17,7 +17,7 @@ export interface Product {
 
 export interface ProductList {
   items: Product[];
-  meta: { page: number; limit: number; total: number; totalPages: number };
+  meta: { page: number; limit: number; total: number; totalPages: number; hasSales: boolean };
 }
 
 export interface ProductQuery {

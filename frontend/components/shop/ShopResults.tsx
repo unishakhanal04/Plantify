@@ -13,10 +13,12 @@ interface ShopResultsProps {
   query: Omit<ProductQuery, "limit">;
   filtered: boolean;
   onClear: () => void;
+  /** Reports whether anything has been sold yet. Must stay the same function between renders. */
+  onSalesKnown: (hasSales: boolean) => void;
 }
 
 /** Give this a new `key` when the filters change, so it starts again from the first page. */
-export default function ShopResults({ query, filtered, onClear }: ShopResultsProps) {
+export default function ShopResults({ query, filtered, onClear, onSalesKnown }: ShopResultsProps) {
   const { category, search, sort, minPrice, maxPrice } = query;
   const [pages, setPages] = useState(1);
   const [attempt, setAttempt] = useState(0);
@@ -30,12 +32,15 @@ export default function ShopResults({ query, filtered, onClear }: ShopResultsPro
     const controller = new AbortController();
     productService
       .getProducts({ category, search, sort, minPrice, maxPrice, limit }, controller.signal)
-      .then(setList)
+      .then((result) => {
+        setList(result);
+        onSalesKnown(result.meta.hasSales);
+      })
       .catch((reason: Error) => {
         if (!controller.signal.aborted) setError(reason.message);
       });
     return () => controller.abort();
-  }, [category, search, sort, minPrice, maxPrice, limit, attempt]);
+  }, [category, search, sort, minPrice, maxPrice, limit, attempt, onSalesKnown]);
 
   if (error) {
     return (

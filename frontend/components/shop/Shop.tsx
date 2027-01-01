@@ -41,6 +41,8 @@ export default function Shop() {
   const router = useRouter();
   const params = useSearchParams();
   const [categories, setCategories] = useState(defaultCategories);
+  // Null until the first products arrive.
+  const [hasSales, setHasSales] = useState<boolean | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -59,6 +61,9 @@ export default function Shop() {
   const category = categories.find((item) => item.slug === params.get("category"));
   const price = priceRanges.find((range) => range.value === params.get("price"));
   const sort = sortOptions.find((option) => option.value === params.get("sort"))?.value ?? "featured";
+  // Without real sales there is nothing to rank by, so "Most popular" is not offered.
+  const showPopular = hasSales ?? sort === "popular";
+  const visibleSorts = sortOptions.filter((option) => option.value !== "popular" || showPopular);
 
   const update = (changes: Record<string, string>) => {
     const next = new URLSearchParams(params);
@@ -128,8 +133,8 @@ export default function Shop() {
             <label htmlFor="shop-sort" className={labelClass}>
               Sort by
             </label>
-            <select id="shop-sort" value={sort} onChange={(event) => update({ sort: event.target.value === "featured" ? "" : event.target.value })} className="field">
-              {sortOptions.map((option) => (
+            <select id="shop-sort" value={sort === "popular" && !showPopular ? "featured" : sort} onChange={(event) => update({ sort: event.target.value === "featured" ? "" : event.target.value })} className="field">
+              {visibleSorts.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
@@ -143,6 +148,7 @@ export default function Shop() {
           query={{ category: category?.slug, search, sort, minPrice: price?.min, maxPrice: price?.max }}
           filtered={Boolean(category || search || price)}
           onClear={() => update({ category: "", search: "", price: "" })}
+          onSalesKnown={setHasSales}
         />
       </main>
       <Footer />
