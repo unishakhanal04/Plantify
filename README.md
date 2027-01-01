@@ -15,6 +15,7 @@ It was built as a 6th-semester User Experience project from our own Figma design
 - See an order confirmation, order history and order status
 - Use a dashboard with their plants, today's care tasks, recent orders and account details
 - Change their name, email, care notes and password in Settings
+- Reset a forgotten password with an emailed link that works once and expires after 30 minutes
 - Switch between light and dark themes on phone, tablet or desktop
 
 **Admins**
@@ -22,6 +23,7 @@ It was built as a 6th-semester User Experience project from our own Figma design
 - See orders to send, delivered sales, customer numbers and low stock
 - Search and filter orders, set an arrival date, and mark orders in transit, delivered or cancelled
 - Add, edit and delete products, and upload photos
+- See and search the email addresses saved from the newsletter form
 
 ## Built with
 
@@ -102,6 +104,7 @@ These passwords are for local use only. Change the admin password before putting
 | `backend` | `npm run seed` | Adds the products, or resets their prices and stock |
 | `backend` | `npm run seed:admin` | Creates the admin account, or resets its password |
 | `backend` | `npm run seed:demo` | Creates or resets the demo customer |
+| `backend` | `npm run recount:sales` | Works out product sales again from the real orders |
 
 ## Settings
 
@@ -114,9 +117,18 @@ Backend settings go in `backend/.env`:
 | `MONGO_URI` | Database address | `mongodb://127.0.0.1:27017/plantify` |
 | `JWT_SECRET` | Secret used to sign sign-in tokens | Set your own |
 | `JWT_EXPIRES_IN` | How long a sign-in lasts | `7d` |
-| `FRONTEND_URL` | Site allowed to call the backend | `http://localhost:3000` |
+| `FRONTEND_URL` | Site allowed to call the backend, also used in password reset links | `http://localhost:3000` |
+| `SMTP_HOST` | Email server, such as `smtp.gmail.com` | Empty |
+| `SMTP_PORT` | Email server port | `465` |
+| `SMTP_USER` | Email account that sends the messages | Empty |
+| `SMTP_PASS` | Password for that account. For Gmail, use an app password | Empty |
+| `MAIL_FROM` | Sender shown to customers, such as `Plantify <shop@gmail.com>` | Same as `SMTP_USER` |
+
+While the email settings are empty, password reset links are printed in the backend terminal. Set `NODE_ENV=production` when hosting the site, which turns this off.
 
 If the backend is not at `http://127.0.0.1:5000`, set `BACKEND_URL` in `frontend/.env`.
+
+The shop's email, phone, address and opening hours go in `CONTACT` in `frontend/lib/info-pages.ts`. The Contact Us page shows only the ones that are filled in.
 
 ## Project structure
 
@@ -151,6 +163,8 @@ All addresses start with `/api/v1`.
 |---|---|---|---|
 | POST | `/auth/register` | Create an account | Everyone |
 | POST | `/auth/login` | Sign in | Everyone |
+| POST | `/auth/forgot-password` | Ask for a password reset link | Everyone |
+| POST | `/auth/reset-password` | Choose a new password with that link | Everyone |
 | GET | `/auth/whoami` | Get your profile | Signed in |
 | PATCH | `/auth/profile` | Change your name, email or care notes | Signed in |
 | PATCH | `/auth/password` | Change your password | Signed in |
@@ -167,6 +181,7 @@ All addresses start with `/api/v1`.
 | GET | `/admin/overview` | Get shop totals and low stock | Admin |
 | GET | `/admin/orders` | List all orders, with `search`, `status` and `page` | Admin |
 | PATCH | `/admin/orders/:id` | Change an order's status | Admin |
+| GET | `/admin/subscribers` | List newsletter subscribers, with `search` and `page` | Admin |
 | POST | `/admin/products` | Add a product | Admin |
 | PATCH, DELETE | `/admin/products/:id` | Edit or delete a product | Admin |
 | POST | `/admin/images` | Upload a product photo | Admin |
@@ -176,5 +191,6 @@ All addresses start with `/api/v1`.
 - Delivery costs NPR 100 and is free from NPR 2,000.
 - Orders move from Processing to In Transit to Delivered. They can be cancelled until they are delivered.
 - Placing an order reduces stock. Cancelling it puts the stock back.
+- "Most popular" ranks products by units in orders that were not cancelled. It appears in the shop after the first sale.
 - The server works out every total, so prices cannot be changed in the browser.
 - Customers can only open their own orders.

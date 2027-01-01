@@ -9,7 +9,9 @@
     "start": "node dist/index.js",
     "seed": "ts-node-dev --transpile-only --quiet scripts/seed-products.ts",
     "seed:admin": "ts-node-dev --transpile-only --quiet scripts/seed-admin.ts",
-    "seed:demo": "ts-node-dev --transpile-only --quiet scripts/seed-demo.ts"
+    "seed:demo": "ts-node-dev --transpile-only --quiet scripts/seed-demo.ts",
+    "migrate:order-slugs": "ts-node-dev --transpile-only --quiet scripts/backfill-order-product-slugs.ts",
+    "recount:sales": "ts-node-dev --transpile-only --quiet scripts/recount-sales.ts"
   },
   "keywords": [],
   "author": "",
@@ -21,12 +23,14 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^25.9.2",
+    "@types/nodemailer": "^8.0.2",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.6.3",
+    "nodemailer": "^11.4.1",
     "typescript": "^6.0.3"
   },
   "devDependencies": {
