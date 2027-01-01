@@ -1,3 +1,4 @@
+import { Types } from "mongoose";
 import { OrderModel } from "../models/order.model";
 import { AdminOrderQuery, IOrder, OrderStatus } from "../types/order.type";
 import { escapeRegex } from "../utils/mongo.util";
@@ -29,6 +30,17 @@ export const OrderRepository = {
     return await OrderModel.aggregate<{ _id: OrderStatus; count: number; sales: number }>([
       { $group: { _id: "$status", count: { $sum: 1 }, sales: { $sum: "$total" } } },
     ]);
+  },
+
+  /** Units sold per product. Cancelled orders do not count, and neither do sample orders, which have no product link. */
+  async unitsSold() {
+    const rows = await OrderModel.aggregate<{ _id: Types.ObjectId; units: number }>([
+      { $match: { status: { $ne: "cancelled" } } },
+      { $unwind: "$items" },
+      { $match: { "items.product": { $exists: true, $ne: null } } },
+      { $group: { _id: "$items.product", units: { $sum: "$items.quantity" } } },
+    ]);
+    return new Map(rows.map((row) => [row._id.toString(), row.units]));
   },
 
   /** Returns null when the order is no longer in the `from` status. */

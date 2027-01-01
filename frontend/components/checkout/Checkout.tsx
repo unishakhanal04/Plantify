@@ -98,7 +98,7 @@ function CheckoutForm({ user, token }: { user: AuthUser; token: string }) {
             <div className="grid gap-x-6 sm:grid-cols-2">
               <FormField id="fullName" label="Full name" autoComplete="name" error={errors.fullName?.message} {...register("fullName")} />
               <FormField id="email" label="Email address" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email?.message} {...register("email")} />
-              <FormField id="phone" label="Contact number" type="tel" autoComplete="tel" placeholder="98XXXXXXXX" hint="We call this number before delivery." error={errors.phone?.message} {...register("phone")} />
+              <FormField id="phone" label="Contact number" type="tel" autoComplete="tel" placeholder="98XXXXXXXX" hint="Used for questions about your delivery." error={errors.phone?.message} {...register("phone")} />
               <FormField id="street" label="Delivery address" autoComplete="street-address" placeholder="House number and street" error={errors.street?.message} {...register("street")} />
               <FormField id="city" label="City" autoComplete="address-level2" placeholder="Kathmandu" error={errors.city?.message} {...register("city")} />
               <FormField id="location" label="Area or landmark" placeholder="Near the main gate" error={errors.location?.message} {...register("location")} />

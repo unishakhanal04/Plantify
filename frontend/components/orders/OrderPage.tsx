@@ -70,7 +70,7 @@ function OrderDetails({ id, token, justPlaced }: { id: string; token: string; ju
       <p className="mt-2 max-w-xl text-muted">
         {confirming ? (
           <>
-            Your order number is <strong className="text-forest">{order.number}</strong>. We will call {address.phone} before we deliver.
+            Your order number is <strong className="text-forest">{order.number}</strong>. You can follow its status under My Orders.
           </>
         ) : (
           `Placed on ${formatDate(order.placedAt)}`
