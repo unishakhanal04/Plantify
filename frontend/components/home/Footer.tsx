@@ -21,7 +21,7 @@ const groups = [
   {
     title: "Policies",
     links: [
-      { href: "/info/7-day-guarantee", label: "7-Day Guarantee" },
+      // Add { href: "/info/7-day-guarantee", label: "7-Day Guarantee" } here once the policy is confirmed.
       { href: "/info/privacy-policy", label: "Privacy Policy" },
       { href: "/info/terms-of-service", label: "Terms of Service" },
     ],
@@ -31,8 +31,8 @@ const groups = [
 export default function Footer() {
   return (
     <footer className="border-t border-line bg-page">
-      <div className="shell grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-5">
-        <div className="flex flex-col items-start gap-2 lg:col-span-2">
+      <div className="shell grid gap-x-8 gap-y-10 py-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
+        <div className="flex flex-col items-start gap-2">
           <Brand />
           <p className="max-w-xs text-muted">Thoughtfully chosen indoor plants and ceramic planters for calmer everyday spaces.</p>
           <p className="pt-2 text-xs tracking-[0.4px] text-muted">© {new Date().getFullYear()} Plantify. All rights reserved.</p>

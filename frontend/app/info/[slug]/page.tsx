@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { buttonClass } from "../../../components/common/Button";
 import PageFrame from "../../../components/common/PageFrame";
 import CareGuide from "../../../components/home/CareGuide";
-import { CONTACT, infoPages } from "../../../lib/info-pages";
+import { CONTACT, hasContact, infoPages } from "../../../lib/info-pages";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -20,13 +20,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: infoPages[(await params).slug]?.title };
 }
 
+/** Shows only the details that have been filled in. */
 function ContactDetails() {
+  if (!hasContact) {
+    return (
+      <section>
+        <h2 className="mb-2 font-display text-2xl text-forest">How to reach us</h2>
+        <p className="max-w-[75ch]">Our contact details are yet to be confirmed. We will add them here once they are.</p>
+      </section>
+    );
+  }
+
   const details = [
-    { label: "Email", value: <a href={`mailto:${CONTACT.email}`} className={contactLink}>{CONTACT.email}</a> },
-    { label: "Phone", value: <a href={`tel:+977${CONTACT.phone}`} className={contactLink}>{CONTACT.phone}</a> },
+    { label: "Email", value: CONTACT.email && <a href={`mailto:${CONTACT.email}`} className={contactLink}>{CONTACT.email}</a> },
+    { label: "Phone", value: CONTACT.phone && <a href={`tel:+977${CONTACT.phone}`} className={contactLink}>{CONTACT.phone}</a> },
     { label: "Address", value: CONTACT.address },
     { label: "Open", value: CONTACT.hours },
-  ];
+  ].filter((detail) => detail.value);
 
   return (
     <dl className="grid gap-5 sm:grid-cols-2">
@@ -58,7 +68,7 @@ export default async function InfoPage({ params }: Props) {
             <Link href="/" className={buttonClass()}>
               Back to Shop
             </Link>
-            {page.sections && !isContact && (
+            {hasContact && !isContact && (
               <Link href="/info/contact-us" className={buttonClass("outline")}>
                 Contact Us
               </Link>

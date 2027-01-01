@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { buttonClass } from "../common/Button";
 import CareGuide from "./CareGuide";
 
 function PhotoPair({ images, className }: { images: { src: string; alt: string; offset: string }[]; className: string }) {
@@ -27,9 +26,6 @@ export default function Lifestyle() {
           <p className="max-w-prose text-pretty">
             Plants bring quiet life to any room. From bright living-room corners to shaded study desks, we pair hardy foliage with breathable clay and ceramic vessels.
           </p>
-          <a href="#collections" className={buttonClass("outline", "mt-1 px-6")}>
-            Shop by rooms
-          </a>
         </div>
         <PhotoPair
           className="lg:col-span-7"
@@ -53,7 +49,7 @@ export default function Lifestyle() {
             Indoor plants can purify the air of your home.
           </h2>
           <p className="max-w-prose text-pretty">
-            Healthy foliage naturally balances indoor humidity and softens dry rooms. Every Plantify order arrives with clear watering and light guidance tailored for beginners.
+            Healthy foliage naturally balances indoor humidity and softens dry rooms. Find helpful watering and lighting guidance in each plant&apos;s details.
           </p>
           <CareGuide />
         </div>
