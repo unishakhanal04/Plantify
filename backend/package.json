@@ -10,8 +10,10 @@
     "seed": "ts-node-dev --transpile-only --quiet scripts/seed-products.ts",
     "seed:admin": "ts-node-dev --transpile-only --quiet scripts/seed-admin.ts",
     "seed:demo": "ts-node-dev --transpile-only --quiet scripts/seed-demo.ts",
+    "seed:care-guides": "ts-node-dev --transpile-only --quiet scripts/seed-care-guides.ts",
     "migrate:order-slugs": "ts-node-dev --transpile-only --quiet scripts/backfill-order-product-slugs.ts",
     "recount:sales": "ts-node-dev --transpile-only --quiet scripts/recount-sales.ts"
+    ,"test:care-insights-timezone": "ts-node-dev --transpile-only --quiet scripts/test-care-insights-timezone.ts"
   },
   "keywords": [],
   "author": "",
