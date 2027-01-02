@@ -15,7 +15,7 @@ export default function Gallery() {
   return (
     <section aria-labelledby="gallery-title" className="shell flex flex-col items-center gap-8 py-12">
       <h2 id="gallery-title" className="headline text-center">
-        Follow us for inspiration
+        Plant Inspiration
       </h2>
       <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-4">
         {images.map((image) => (

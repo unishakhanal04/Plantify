@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { productService } from "../../services/product.service";
 import { Product, ProductList } from "../../types/product.types";
-import Button from "../common/Button";
+import Button, { buttonClass } from "../common/Button";
 import ProductCard from "./ProductCard";
 import ProductDetails from "./ProductDetails";
 
@@ -14,6 +15,7 @@ const tabs = [
   { slug: "succulents", name: "Succulents" },
   { slug: "flowering", name: "Flowering" },
   { slug: "planters", name: "Planters" },
+  { slug: "outdoor", name: "Outdoor Plants" },
 ];
 
 interface Result {
@@ -121,13 +123,11 @@ export default function Collections({ search, onClearSearch }: { search: string;
           ))}
       </div>
 
-      {visible && visible.items.length < visible.meta.total && (
-        <div className="mt-8 text-center">
-          <Button variant="outline" disabled={loading} onClick={() => setPages(pages + 1)}>
-            {loading ? "Loading…" : "View more"}
-          </Button>
-        </div>
-      )}
+      <div className="mt-8 text-center">
+        <Link href="/shop" className={buttonClass("outline", "px-7")}>
+          View more
+        </Link>
+      </div>
 
       <ProductDetails product={viewed} onClose={() => setViewed(null)} />
     </section>

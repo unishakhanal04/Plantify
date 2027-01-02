@@ -101,12 +101,20 @@
   /* Wide enough to fill large screens without big empty sides. */
   .shell {
     width: 100%;
-    max-width: 1760px;
+    max-width: 1920px;
     margin-inline: auto;
     padding-inline: 20px;
 
     @media (width >= 48rem) {
-      padding-inline: 80px;
+      padding-inline: 32px;
+    }
+
+    @media (width >= 64rem) {
+      padding-inline: 48px;
+    }
+
+    @media (width >= 120rem) {
+      padding-inline: 64px;
     }
   }
 
@@ -163,5 +171,26 @@
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes plantify-success-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.plantify-success-dialog[open] {
+  animation: plantify-success-modal-in 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plantify-success-dialog[open] {
+    animation: none;
   }
 }
