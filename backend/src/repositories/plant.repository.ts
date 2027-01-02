@@ -10,8 +10,16 @@ export const PlantRepository = {
     return await PlantModel.countDocuments({ user });
   },
 
+  async findByIdForUser(user: string, id: string) {
+    return await PlantModel.findOne({ _id: id, user }).lean();
+  },
+
   async create(user: string, data: Omit<IPlant, "user"> & { tasks: ICareTask[] }) {
     return await PlantModel.create({ ...data, user });
+  },
+
+  async update(user: string, id: string, data: Omit<IPlant, "user" | "_id"> & { tasks: ICareTask[] }) {
+    return await PlantModel.findOneAndUpdate({ _id: id, user }, { $set: data }, { returnDocument: "after", runValidators: true }).lean();
   },
 
   async markCareDone(user: string, id: string, kind: CareKind) {

@@ -1,5 +1,13 @@
 export type CareKind = "water" | "mist" | "rotate";
 
+export interface CareActivity {
+  _id: string;
+  plant: string;
+  kind: CareKind;
+  completedAt: string;
+  waterMl?: number;
+}
+
 export interface CareTask {
   kind: CareKind;
   everyDays: number;
@@ -8,6 +16,8 @@ export interface CareTask {
 
 export interface Plant {
   _id: string;
+  productSlug?: string;
+  nickname?: string;
   name: string;
   image?: string;
   room: string;
@@ -18,6 +28,7 @@ export interface Plant {
 
 export interface NewPlant {
   productSlug?: string;
+  nickname?: string;
   name: string;
   room: string;
   light: string;
@@ -53,7 +64,7 @@ export interface NewOrder {
 export interface Order {
   _id: string;
   number: string;
-  items: { name: string; image: string; price: number; quantity: number }[];
+  items: { name: string; image: string; price: number; quantity: number; productSlug?: string }[];
   subtotal: number;
   deliveryCharge: number;
   total: number;

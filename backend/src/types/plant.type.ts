@@ -13,6 +13,8 @@ export interface ICareTask {
 /** A plant the customer looks after at home, not a product in the shop. */
 export interface IPlant {
   user: Types.ObjectId;
+  productSlug?: string;
+  nickname?: string;
   name: string;
   image?: string;
   room: string;
@@ -25,6 +27,7 @@ export interface IPlant {
 
 export interface CreatePlantDTO {
   productSlug?: string;
+  nickname?: string;
   name: string;
   room: string;
   light: string;
@@ -34,3 +37,5 @@ export interface CreatePlantDTO {
   mist: boolean;
   rotate: boolean;
 }
+
+export type UpdatePlantDTO = CreatePlantDTO;

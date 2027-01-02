@@ -13,6 +13,8 @@ const careTaskSchema = new Schema<ICareTask>(
 const plantSchema = new Schema<IPlant>(
   {
     user: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    productSlug: { type: String, trim: true },
+    nickname: { type: String, trim: true, maxlength: 40 },
     name: { type: String, required: true, trim: true, maxlength: 60 },
     image: { type: String, trim: true },
     room: { type: String, required: true, trim: true, maxlength: 40 },

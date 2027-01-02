@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useToast } from "../../contexts/ToastContext";
 import { needsWater, todaysCare } from "../../lib/care";
@@ -9,7 +10,6 @@ import { AuthUser } from "../../types/auth.types";
 import { CareKind, NewPlant, Order, Plant } from "../../types/dashboard.types";
 import Button from "../common/Button";
 import Icon from "../common/Icon";
-import AccountCard from "./AccountCard";
 import AddPlantDialog from "./AddPlantDialog";
 import DashboardHeader from "./DashboardHeader";
 import PlantCard from "./PlantCard";
@@ -17,6 +17,12 @@ import RecentOrders from "./RecentOrders";
 import SeasonalTip from "./SeasonalTip";
 import StatCards from "./StatCards";
 import TodaysCare from "./TodaysCare";
+import UpcomingCare from "./UpcomingCare";
+import CareHistoryDialog from "./CareHistoryDialog";
+import CareSummary from "./CareSummary";
+import CareInsights from "./CareInsights";
+import NextActionCard from "./NextActionCard";
+import CareHighlights from "./CareHighlights";
 
 const greeting = () => {
   const hour = new Date().getHours();
@@ -42,7 +48,10 @@ export default function Dashboard({ user, token }: { user: AuthUser; token: stri
   const [attempt, setAttempt] = useState(0);
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<Plant | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [historyPlant, setHistoryPlant] = useState<Plant | null>(null);
+  const [insightsRefresh, setInsightsRefresh] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -57,8 +66,9 @@ export default function Dashboard({ user, token }: { user: AuthUser; token: stri
     return () => controller.abort();
   }, [token, attempt]);
 
-  const run = async (id: string, action: () => Promise<void>) => {
-    setBusy(id);
+  const run = async (key: string, action: () => Promise<void>) => {
+    if (busy !== null) return;
+    setBusy(key);
     try {
       await action();
     } catch (reason) {
@@ -69,9 +79,10 @@ export default function Dashboard({ user, token }: { user: AuthUser; token: stri
   };
 
   const markDone = (id: string, kind: CareKind) =>
-    run(id, async () => {
+    run(`${id}:${kind}`, async () => {
       const updated = await plantService.markCareDone(token, id, kind);
       setPlants((current) => current?.map((plant) => (plant._id === id ? updated : plant)) ?? null);
+      setInsightsRefresh((value) => value + 1);
       toast.success(kind === "water" ? `${updated.name} is watered.` : "Marked as done.");
     });
 
@@ -91,13 +102,21 @@ export default function Dashboard({ user, token }: { user: AuthUser; token: stri
     toast.success(`${plant.name} joined your collection.`);
   };
 
+  const save = async (data: NewPlant) => {
+    if (!editing) return;
+    const plant = await plantService.updatePlant(token, editing._id, data);
+    setPlants((current) => current?.map((item) => (item._id === plant._id ? plant : item)) ?? null);
+    setEditing(null);
+    toast.success(`${plant.name} was updated.`);
+  };
+
   const activeOrder = orders.find((order) => order.status === "in-transit" || order.status === "processing");
   const term = search.trim().toLowerCase();
-  const shown = plants?.filter((plant) => `${plant.name} ${plant.room}`.toLowerCase().includes(term)) ?? [];
+  const shown = plants?.filter((plant) => `${plant.nickname ?? ""} ${plant.name} ${plant.room}`.toLowerCase().includes(term)) ?? [];
 
   return (
     <div id="overview" className="flex min-h-screen flex-col">
-      <DashboardHeader user={user} search={search} onSearch={setSearch} />
+      <DashboardHeader user={user} search={search} onSearch={setSearch} token={token} />
       <main className="shell flex-1 pb-16 pt-12">
         <div className="mb-8 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
           <div>
@@ -137,36 +156,57 @@ export default function Dashboard({ user, token }: { user: AuthUser; token: stri
         {plants && (
           <>
             <StatCards plants={plants} activeOrder={activeOrder} />
-            <div className="mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,740fr)_minmax(0,350fr)]">
+            <NextActionCard plants={plants} activeOrder={activeOrder} onAddPlant={() => setAdding(true)} />
+            <CareHighlights plants={plants} />
+            <CareSummary plants={plants} />
+            <CareInsights token={token} hasPlants={plants.length > 0} refreshKey={insightsRefresh} />
+            <div className="mt-10">
+              <TodaysCare hasPlants={plants.length > 0} tasks={todaysCare(plants)} busy={busy} onDone={markDone} />
+            </div>
+            <div className="mt-6">
+              <UpcomingCare plants={plants} />
+            </div>
+            <div className="mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(280px,350px)]">
               <div className="flex flex-col gap-12">
-                <section id="my-plants" aria-labelledby="plants-title">
+                <section id="my-plants" aria-labelledby="plants-title" className="scroll-mt-28">
                   <div className="mb-4 flex items-baseline justify-between gap-4">
                     <h2 id="plants-title" className="font-display text-2xl text-forest">
-                      My Indoor Collection
+                        My Plants
                     </h2>
-                    <p className="text-sm text-muted">
-                      {plants.length} {plants.length === 1 ? "plant" : "plants"} at home
-                    </p>
+                    <div className="flex items-center gap-3 text-sm text-muted">
+                      <p>{shown.length === plants.length ? `${plants.length} ${plants.length === 1 ? "plant" : "plants"} you care for at home` : `${shown.length} of ${plants.length} plants shown`}</p>
+                      {term && <button type="button" onClick={() => setSearch("")} className="font-semibold text-forest underline underline-offset-4">Clear search</button>}
+                    </div>
                   </div>
                   {shown.length === 0 ? (
-                    <p className="rounded-lg bg-surface p-6 text-muted">
-                      {plants.length === 0 ? "No plants yet. Choose “Add a Plant” to start your collection." : "None of your plants match that search."}
+                    <>
+                    {plants.length === 0 && (
+                      <div className="mb-6 flex min-h-64 flex-col items-center justify-center rounded-lg border border-line bg-surface px-6 py-10 text-center">
+                        <Image src="/images/monstera.jpg" alt="A healthy monstera plant" width={88} height={88} className="mb-4 size-20 rounded-lg object-cover" />
+                        <h3 className="font-display text-2xl text-forest">Your green journey starts here!</h3>
+                        <p className="mt-2 max-w-md text-muted">You haven&apos;t added any plants yet. Start building your personal care collection and keep track of their care.</p>
+                        <Button onClick={() => setAdding(true)} className="mt-6">Add Your First Plant</Button>
+                      </div>
+                    )}
+                    <p className={plants.length === 0 ? "hidden" : "rounded-lg border border-line bg-surface p-6 text-muted"}>
+                      None of your plants match “{search}”. Try another name or room, or clear the search.
                     </p>
+                    </>
                   ) : (
                     <ul className="grid gap-6 sm:grid-cols-2">
                       {shown.map((plant) => (
-                        <PlantCard key={plant._id} plant={plant} busy={busy !== null} onWater={() => markDone(plant._id, "water")} onRemove={() => remove(plant)} />
+                        <PlantCard key={plant._id} plant={plant} busy={busy === plant._id || busy?.startsWith(`${plant._id}:`) === true} onWater={() => markDone(plant._id, "water")} onEdit={() => setEditing(plant)} onRemove={() => remove(plant)} onHistory={() => setHistoryPlant(plant)} />
                       ))}
                     </ul>
                   )}
                 </section>
-                <RecentOrders orders={orders} />
               </div>
               <div className="flex flex-col gap-8">
-                <TodaysCare hasPlants={plants.length > 0} tasks={todaysCare(plants)} busy={busy} onDone={markDone} />
                 <SeasonalTip />
-                <AccountCard user={user} />
               </div>
+            </div>
+            <div className="mt-10">
+              <RecentOrders orders={orders} />
             </div>
           </>
         )}
@@ -181,7 +221,9 @@ export default function Dashboard({ user, token }: { user: AuthUser; token: stri
           </div>
         </div>
       </footer>
-      <AddPlantDialog open={adding} onClose={() => setAdding(false)} onAdd={add} />
+      <AddPlantDialog open={adding} onClose={() => setAdding(false)} onAdd={add} token={token} />
+      <AddPlantDialog open={editing !== null} onClose={() => setEditing(null)} onAdd={add} token={token} plant={editing ?? undefined} onSave={save} />
+      {historyPlant && <CareHistoryDialog plant={historyPlant} token={token} onClose={() => setHistoryPlant(null)} />}
     </div>
   );
 }
