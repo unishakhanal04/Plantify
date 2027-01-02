@@ -5,9 +5,13 @@ import { HttpException } from "./exceptions/http-exception";
 import adminRoutes from "./routes/admin.routes";
 import cartRoutes from "./routes/cart.routes";
 import categoryRoutes from "./routes/category.routes";
+import careActivityRoutes from "./routes/care-activity.routes";
 import newsletterRoutes from "./routes/newsletter.routes";
+import notificationRoutes from "./routes/notification.routes";
 import orderRoutes from "./routes/order.routes";
 import plantRoutes from "./routes/plant.routes";
+import plantIdentificationRoutes from "./routes/plant-identification.routes";
+import plantCareGuideRoutes from "./routes/plant-care-guide.routes";
 import productRoutes from "./routes/product.routes";
 import userRoutes from "./routes/user.routes";
 import { sendError } from "./utils/apihelper.util";
@@ -15,6 +19,7 @@ import { sendError } from "./utils/apihelper.util";
 const app = express();
 
 app.use(cors({ origin: CONSTANTS.FRONTEND_URL }));
+app.use("/api/v1/plant-identification", express.raw({ type: "image/*", limit: "6mb" }), plantIdentificationRoutes);
 app.use(express.json({ limit: "10kb" }));
 
 app.get("/health", (_req, res) => {
@@ -36,9 +41,12 @@ app.use(
 app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/auth", userRoutes);
 app.use("/api/v1/products", productRoutes);
+app.use("/api/v1/care-guides", plantCareGuideRoutes);
 app.use("/api/v1/cart", cartRoutes);
 app.use("/api/v1/categories", categoryRoutes);
+app.use("/api/v1/care-activities", careActivityRoutes);
 app.use("/api/v1/newsletter", newsletterRoutes);
+app.use("/api/v1/notifications", notificationRoutes);
 app.use("/api/v1/plants", plantRoutes);
 app.use("/api/v1/orders", orderRoutes);
 
