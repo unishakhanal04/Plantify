@@ -39,6 +39,7 @@ export const getAllOrders = handle((req) => {
 }, "Orders retrieved");
 
 export const getSubscribers = handle((req) => NewsletterService.getSubscribers(readList(req)), "Subscribers retrieved");
+export const getCustomers = handle((req) => AdminService.getCustomers(readList(req)), "Customers retrieved");
 
 export const changeOrderStatus = handle(
   (req) => AdminService.changeOrderStatus(id(req), req.body.status, req.body.estimatedDelivery),

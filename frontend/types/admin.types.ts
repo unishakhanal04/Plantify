@@ -32,4 +32,18 @@ export interface SubscriberList {
   meta: { page: number; limit: number; total: number };
 }
 
+export interface Customer {
+  _id: string;
+  fullName: string;
+  email: string;
+  role: "user" | "admin";
+  careNotes: boolean;
+  createdAt?: string;
+}
+
+export interface CustomerList {
+  items: Customer[];
+  meta: { page: number; limit: number; total: number };
+}
+
 export type ProductInput = Pick<Product, "name" | "description" | "price" | "category" | "image" | "stock" | "featured" | "light" | "water">;

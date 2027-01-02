@@ -6,6 +6,7 @@ import {
   getAllOrders,
   getOverview,
   getSubscribers,
+  getCustomers,
   updateProduct,
   uploadImage,
 } from "../controllers/admin.controllers";
@@ -20,6 +21,7 @@ router.get("/overview", getOverview);
 router.get("/orders", getAllOrders);
 router.patch("/orders/:id", validateOrderStatus, changeOrderStatus);
 router.get("/subscribers", getSubscribers);
+router.get("/customers", getCustomers);
 router.post("/products", validateNewProduct, createProduct);
 router.patch("/products/:id", validateProductChanges, updateProduct);
 router.delete("/products/:id", deleteProduct);

@@ -12,6 +12,7 @@ const navLinks = [
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/products", label: "Products" },
   { href: "/admin/subscribers", label: "Subscribers" },
+  { href: "/admin/customers", label: "Customers" },
 ];
 
 function NotAllowed() {

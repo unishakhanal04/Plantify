@@ -1,4 +1,4 @@
-import { AdminOrderList, AdminOrderQuery, AdminOverviewData, ProductInput, SubscriberList } from "../types/admin.types";
+import { AdminOrderList, AdminOrderQuery, AdminOverviewData, CustomerList, ProductInput, SubscriberList } from "../types/admin.types";
 import { Order, OrderStatus } from "../types/dashboard.types";
 import { Product } from "../types/product.types";
 import { apiFetch } from "./api-client";
@@ -22,6 +22,12 @@ export const adminService = {
     const params = new URLSearchParams({ page: String(page) });
     if (search) params.set("search", search);
     return apiFetch<SubscriberList>(`${BASE}/subscribers?${params}`, { token, signal });
+  },
+
+  getCustomers(token: string, { search, page }: { search: string; page: number }, signal?: AbortSignal) {
+    const params = new URLSearchParams({ page: String(page) });
+    if (search) params.set("search", search);
+    return apiFetch<CustomerList>(`${BASE}/customers?${params}`, { token, signal });
   },
 
   createProduct: (token: string, product: ProductInput) =>
