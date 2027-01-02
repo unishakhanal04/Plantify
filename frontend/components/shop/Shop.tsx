@@ -8,6 +8,7 @@ import Button from "../common/Button";
 import Footer from "../home/Footer";
 import Header from "../home/Header";
 import ShopResults from "./ShopResults";
+import PersonalisedRecommendations from "./PersonalisedRecommendations";
 
 type CategoryTab = Pick<Category, "slug" | "name" | "description">;
 
@@ -60,6 +61,8 @@ export default function Shop() {
   const search = params.get("search")?.trim().slice(0, 80) ?? "";
   const category = categories.find((item) => item.slug === params.get("category"));
   const price = priceRanges.find((range) => range.value === params.get("price"));
+  const light = params.get("light") ?? "";
+  const petSafe = params.get("petSafe") === "true";
   const sort = sortOptions.find((option) => option.value === params.get("sort"))?.value ?? "featured";
   // Without real sales there is nothing to rank by, so "Most popular" is not offered.
   const showPopular = hasSales ?? sort === "popular";
@@ -92,6 +95,8 @@ export default function Shop() {
           {category ? category.description : "Thoughtfully grown plants and breathable pots for every corner of your home."}
         </p>
 
+        <PersonalisedRecommendations />
+
         <div role="group" aria-label="Plant categories" className="mt-8 flex flex-wrap gap-2">
           {[{ slug: "", name: "All" }, ...categories].map((item) => (
             <button
@@ -106,7 +111,7 @@ export default function Shop() {
           ))}
         </div>
 
-        <div className="mb-8 mt-6 grid gap-4 border-b border-line pb-8 sm:grid-cols-2 lg:grid-cols-[1fr_220px_220px]">
+      <div className="mb-8 mt-6 grid gap-4 border-b border-line pb-8 sm:grid-cols-2 lg:grid-cols-[1fr_180px_180px_180px_180px]">
           <form role="search" onSubmit={handleSearch} className="sm:col-span-2 lg:col-span-1">
             <label htmlFor="shop-search" className={labelClass}>
               Search plants
@@ -130,6 +135,20 @@ export default function Shop() {
             </select>
           </div>
           <div>
+            <label htmlFor="shop-light" className={labelClass}>Light</label>
+            <select id="shop-light" value={light} onChange={(event) => update({ light: event.target.value })} className="field">
+              <option value="">Any light</option>
+              <option value="bright">Bright light</option>
+              <option value="indirect">Indirect light</option>
+              <option value="low">Low light</option>
+              <option value="full sun">Full sun</option>
+            </select>
+          </div>
+          <label className="flex items-center gap-2 self-end pb-2 text-sm text-muted">
+            <input type="checkbox" checked={petSafe} onChange={(event) => update({ petSafe: event.target.checked ? "true" : "" })} className="size-4 accent-solid" />
+            Pet-friendly plants
+          </label>
+          <div>
             <label htmlFor="shop-sort" className={labelClass}>
               Sort by
             </label>
@@ -144,10 +163,10 @@ export default function Shop() {
         </div>
 
         <ShopResults
-          key={JSON.stringify([category?.slug, search, price?.value, sort])}
-          query={{ category: category?.slug, search, sort, minPrice: price?.min, maxPrice: price?.max }}
-          filtered={Boolean(category || search || price)}
-          onClear={() => update({ category: "", search: "", price: "" })}
+          key={JSON.stringify([category?.slug, search, price?.value, sort, light, petSafe])}
+          query={{ category: category?.slug, search, sort, minPrice: price?.min, maxPrice: price?.max, light: light || undefined, petSafe: petSafe ? true : undefined }}
+          filtered={Boolean(category || search || price || light || petSafe)}
+          onClear={() => update({ category: "", search: "", price: "", light: "", petSafe: "" })}
           onSalesKnown={setHasSales}
         />
       </main>

@@ -19,7 +19,7 @@ interface ShopResultsProps {
 
 /** Give this a new `key` when the filters change, so it starts again from the first page. */
 export default function ShopResults({ query, filtered, onClear, onSalesKnown }: ShopResultsProps) {
-  const { category, search, sort, minPrice, maxPrice } = query;
+  const { category, search, sort, minPrice, maxPrice, light, petSafe } = query;
   const [pages, setPages] = useState(1);
   const [attempt, setAttempt] = useState(0);
   const [list, setList] = useState<ProductList | null>(null);
@@ -31,7 +31,7 @@ export default function ShopResults({ query, filtered, onClear, onSalesKnown }: 
   useEffect(() => {
     const controller = new AbortController();
     productService
-      .getProducts({ category, search, sort, minPrice, maxPrice, limit }, controller.signal)
+      .getProducts({ category, search, sort, minPrice, maxPrice, light, petSafe, limit }, controller.signal)
       .then((result) => {
         setList(result);
         onSalesKnown(result.meta.hasSales);
@@ -40,7 +40,7 @@ export default function ShopResults({ query, filtered, onClear, onSalesKnown }: 
         if (!controller.signal.aborted) setError(reason.message);
       });
     return () => controller.abort();
-  }, [category, search, sort, minPrice, maxPrice, limit, attempt, onSalesKnown]);
+  }, [category, search, sort, minPrice, maxPrice, light, petSafe, limit, attempt, onSalesKnown]);
 
   if (error) {
     return (

@@ -12,7 +12,7 @@ const SORT_OPTIONS: Record<ProductSort, Record<string, 1 | -1>> = {
 };
 
 export const ProductRepository = {
-  async findProducts({ page, limit, category, search, sort, minPrice, maxPrice }: ProductListQuery) {
+  async findProducts({ page, limit, category, search, sort, minPrice, maxPrice, light, petSafe }: ProductListQuery) {
     const query: Record<string, unknown> = {};
     if (category) {
       query.category = category;
@@ -28,6 +28,8 @@ export const ProductRepository = {
         ...(maxPrice !== undefined && { $lte: maxPrice }),
       };
     }
+    if (light) query.light = { $regex: escapeRegex(light), $options: "i" };
+    if (petSafe !== undefined) query.petSafe = petSafe;
 
     const [items, total] = await Promise.all([
       ProductModel.find(query)

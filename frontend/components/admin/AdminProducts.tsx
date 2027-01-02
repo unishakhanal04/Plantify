@@ -96,7 +96,7 @@ function Products({ token, initialSearch }: { token: string; initialSearch: stri
           <ul className="divide-y divide-line rounded-sm bg-surface">
             {list.items.map((product) => (
               <li key={product._id} className="flex flex-wrap items-center gap-x-5 gap-y-3 p-4 sm:px-6">
-                <Image src={product.image} alt="" width={56} height={56} className="size-14 shrink-0 rounded-sm object-cover" />
+                <Image src={product.image} alt={product.name} width={56} height={56} className="size-14 shrink-0 rounded-sm object-cover" />
                 <div className="min-w-0 flex-1">
                   <h2 className="font-semibold text-forest">{product.name}</h2>
                   <p className="text-sm text-muted">{categoryName(product.category)}</p>

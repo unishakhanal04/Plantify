@@ -7,18 +7,32 @@ import { Product } from "../../types/product.types";
 import AddToBagButton from "../cart/AddToBagButton";
 import Dialog from "../common/Dialog";
 import Icon from "../common/Icon";
+import StandardCareGuide from "./StandardCareGuide";
+import { plantCareGuideService } from "../../services/plant-care-guide.service";
+import { PlantCareGuide } from "../../types/plant-care-guide.types";
+import { useEffect, useState } from "react";
 
 export default function ProductDetails({ product, onClose }: { product: Product | null; onClose: () => void }) {
+  const [careState, setCareState] = useState<{ slug: string; guide: PlantCareGuide | null; error: string | null }>({ slug: "", guide: null, error: null });
   const { isSaved, toggle } = useWishlist();
   const saved = product !== null && isSaved(product._id);
-  const facts = product
-    ? [
-        ["Light", product.light],
-        ["Water", product.water],
-        ["Pets", product.petSafe === undefined ? undefined : product.petSafe ? "Safe for cats and dogs" : "Keep away from pets"],
-        ["Availability", product.stock === 0 ? "Sold out" : `${product.stock} in stock`],
-      ].filter(([, value]) => value)
-    : [];
+  const availability = product ? (product.stock === 0 ? "Sold out" : `${product.stock} in stock`) : "";
+
+  useEffect(() => {
+    if (!product) return;
+    const controller = new AbortController();
+    plantCareGuideService.getCachedByProductSlug(product.slug, controller.signal).then((guide) => {
+      setCareState({ slug: product.slug, guide, error: null });
+    }).catch((reason: unknown) => {
+      if (controller.signal.aborted) return;
+      setCareState({ slug: product.slug, guide: null, error: (reason as Error).message });
+    });
+    return () => controller.abort();
+  }, [product]);
+
+  const currentGuide = product && careState.slug === product.slug ? careState.guide : null;
+  const guideLoading = Boolean(product && careState.slug !== product.slug);
+  const guideError = product && careState.slug === product.slug ? careState.error : null;
 
   return (
     <Dialog open={product !== null} onClose={onClose} title={product?.name ?? "Plant details"} variant="modal">
@@ -30,14 +44,10 @@ export default function ProductDetails({ product, onClose }: { product: Product 
           <div className="flex flex-col">
             <p className="text-xl font-semibold text-forest">{formatPrice(product.price)}</p>
             <p className="mt-3 text-muted">{product.description}</p>
-            <dl className="my-6 divide-y divide-line border-y border-line text-sm">
-              {facts.map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4 py-2.5">
-                  <dt className="text-muted">{label}</dt>
-                  <dd className="text-right">{value}</dd>
-                </div>
-              ))}
-            </dl>
+            <p className="my-6 border-y border-line py-3 text-sm text-muted">
+              Availability: <span className="font-semibold text-forest">{availability}</span>
+            </p>
+            <StandardCareGuide product={product} guide={currentGuide} loading={guideLoading} error={guideError} />
             <div className="mt-auto flex flex-col gap-2">
               <AddToBagButton product={product} variant="solid" />
               <button type="button" aria-pressed={saved} onClick={() => toggle(product)} className="flex h-11 items-center justify-center gap-2 text-sm font-semibold text-forest hover:underline">

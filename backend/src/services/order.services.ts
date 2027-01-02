@@ -39,7 +39,7 @@ export const OrderService = {
     const items = lines.map(({ productId, quantity }) => {
       const product = byId.get(productId);
       if (!product) throw new HttpException(409, "Something in your cart is no longer sold. Please check your cart.");
-      return { product: product._id, name: product.name, image: product.image, price: product.price, quantity };
+      return { product: product._id, productSlug: product.slug, name: product.name, image: product.image, price: product.price, quantity };
     });
     const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
     const deliveryCharge = subtotal >= FREE_DELIVERY_FROM ? 0 : DELIVERY_CHARGE;

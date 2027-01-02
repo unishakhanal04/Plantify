@@ -21,7 +21,7 @@ const toPrice = (value: unknown) => {
 
 export const getProducts = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { page, limit, category, search, sort, minPrice, maxPrice } = req.query;
+    const { page, limit, category, search, sort, minPrice, maxPrice, light, petSafe } = req.query;
     const products = await ProductService.getProducts({
       page: toPositiveInt(page, 1, 1000),
       limit: toPositiveInt(limit, DEFAULT_LIMIT, MAX_LIMIT),
@@ -29,6 +29,8 @@ export const getProducts = async (req: Request, res: Response, next: NextFunctio
       search: toText(search),
       minPrice: toPrice(minPrice),
       maxPrice: toPrice(maxPrice),
+      light: toText(light),
+      petSafe: petSafe === "true" ? true : petSafe === "false" ? false : undefined,
       sort: PRODUCT_SORTS.includes(sort as ProductSort) ? (sort as ProductSort) : "featured",
     });
     sendSuccess(res, products, "Products retrieved successfully");

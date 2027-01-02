@@ -10,6 +10,7 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 /** Name, image and price are copied, so old orders stay correct when a product changes. */
 export interface IOrderItem {
   product?: Types.ObjectId;
+  productSlug?: string;
   name: string;
   image: string;
   price: number;

@@ -30,4 +30,6 @@ export interface ProductListQuery {
   search?: string;
   minPrice?: number;
   maxPrice?: number;
+  light?: string;
+  petSafe?: boolean;
 }

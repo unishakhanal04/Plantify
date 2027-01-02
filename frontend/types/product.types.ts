@@ -25,6 +25,8 @@ export interface ProductQuery {
   search?: string;
   minPrice?: number;
   maxPrice?: number;
+  light?: string;
+  petSafe?: boolean;
   sort: ProductSort;
   limit: number;
 }

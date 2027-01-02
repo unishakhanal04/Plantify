@@ -4,6 +4,7 @@ import { IDeliveryAddress, IOrder, IOrderItem, ORDER_STATUSES, PAYMENT_METHODS }
 const orderItemSchema = new Schema<IOrderItem>(
   {
     product: { type: Schema.Types.ObjectId, ref: "Product" },
+    productSlug: { type: String, trim: true },
     name: { type: String, required: true, trim: true },
     image: { type: String, required: true, trim: true },
     price: { type: Number, required: true, min: 0 },
