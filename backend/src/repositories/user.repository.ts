@@ -1,5 +1,6 @@
 import { UserModel } from "../models/user.model";
 import { RegisterDTO } from "../types/user.type";
+import { escapeRegex } from "../utils/mongo.util";
 
 export const UserRepository = {
   async findByEmail(email: string) {
@@ -30,6 +31,19 @@ export const UserRepository = {
 
   async countCustomers() {
     return await UserModel.countDocuments({ role: "user" });
+  },
+
+  async findCustomers({ search, page, limit }: { search?: string; page: number; limit: number }) {
+    const query: Record<string, unknown> = { role: "user" };
+    if (search) {
+      const pattern = { $regex: escapeRegex(search), $options: "i" };
+      query.$or = [{ fullName: pattern }, { email: pattern }];
+    }
+    const [items, total] = await Promise.all([
+      UserModel.find(query).select("fullName email role careNotes createdAt").sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      UserModel.countDocuments(query),
+    ]);
+    return { items, total };
   },
 
   async create({ dateOfBirth, ...data }: RegisterDTO) {

@@ -13,6 +13,11 @@ const toPublicUser = (user: IUserDocument): PublicUser => ({
   fullName: user.fullName,
   email: user.email,
   careNotes: user.careNotes,
+  plantInterests: user.plantInterests ?? [],
+  preferredLight: user.preferredLight,
+  petFriendlyOnly: user.petFriendlyOnly ?? false,
+  careReminders: user.careReminders ?? false,
+  orderNotifications: user.orderNotifications ?? true,
   role: user.role,
   createdAt: user.createdAt,
 });
@@ -67,14 +72,14 @@ const confirmPassword = async (user: IUserDocument, password: string) => {
   clearLoginAttempts(user.email);
 };
 
-export const changeProfile = async (userId: string, { fullName, email, careNotes, currentPassword }: UpdateProfileDTO) => {
+export const changeProfile = async (userId: string, { fullName, email, careNotes, currentPassword, plantInterests, preferredLight, petFriendlyOnly, careReminders, orderNotifications }: UpdateProfileDTO) => {
   const user = await findUser(userId);
   // The email is used to sign in, so changing it needs the password.
   if (email !== user.email) await confirmPassword(user, currentPassword);
 
   // A reset link sent to the old address must stop working.
   if (email !== user.email) user.set({ resetTokenHash: undefined, resetTokenExpiresAt: undefined });
-  user.set({ fullName, email, careNotes });
+  user.set({ fullName, email, careNotes, plantInterests, preferredLight: preferredLight || undefined, petFriendlyOnly, careReminders, orderNotifications });
   try {
     return toPublicUser(await user.save());
   } catch (error) {

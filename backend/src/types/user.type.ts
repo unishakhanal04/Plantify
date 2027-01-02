@@ -1,4 +1,8 @@
 export type UserRole = "user" | "admin";
+export const PLANT_INTERESTS = ["indoor", "outdoor", "flowering", "succulents"] as const;
+export type PlantInterest = (typeof PLANT_INTERESTS)[number];
+export const LIGHT_PREFERENCES = ["low", "indirect", "bright", "full sun"] as const;
+export type LightPreference = (typeof LIGHT_PREFERENCES)[number];
 
 export interface IUser {
   fullName: string;
@@ -6,6 +10,14 @@ export interface IUser {
   password: string;
   dateOfBirth?: Date;
   careNotes: boolean;
+  /** Optional catalogue categories the customer is interested in. */
+  plantInterests: PlantInterest[];
+  /** Optional light condition used by future product personalisation. */
+  preferredLight?: LightPreference;
+  /** Restricts future product suggestions to products marked pet safe. */
+  petFriendlyOnly: boolean;
+  careReminders: boolean;
+  orderNotifications: boolean;
   role: UserRole;
   /** Goes up when the password is reset, which ends every earlier sign-in. */
   tokenVersion: number;
@@ -34,6 +46,11 @@ export interface UpdateProfileDTO {
   email: string;
   careNotes: boolean;
   currentPassword: string;
+  plantInterests: PlantInterest[];
+  preferredLight?: LightPreference;
+  petFriendlyOnly: boolean;
+  careReminders: boolean;
+  orderNotifications: boolean;
 }
 
 export interface ChangePasswordDTO {
@@ -59,6 +76,11 @@ export interface PublicUser {
   fullName: string;
   email: string;
   careNotes: boolean;
+  plantInterests: PlantInterest[];
+  preferredLight?: LightPreference;
+  petFriendlyOnly: boolean;
+  careReminders: boolean;
+  orderNotifications: boolean;
   role: UserRole;
   createdAt?: Date;
 }

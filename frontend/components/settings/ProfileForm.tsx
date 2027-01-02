@@ -11,7 +11,24 @@ import { AuthUser } from "../../types/auth.types";
 import FormField from "../auth/FormField";
 import Button from "../common/Button";
 
-const toForm = ({ fullName, email, careNotes }: AuthUser): ProfileFormData => ({ fullName, email, careNotes, currentPassword: "" });
+const toForm = ({ fullName, email, careNotes, plantInterests, preferredLight, petFriendlyOnly, careReminders, orderNotifications }: AuthUser): ProfileFormData => ({
+  fullName,
+  email,
+  careNotes,
+  currentPassword: "",
+  plantInterests: plantInterests ?? [],
+  preferredLight: preferredLight ?? "",
+  petFriendlyOnly: petFriendlyOnly ?? false,
+  careReminders: careReminders ?? false,
+  orderNotifications: orderNotifications ?? true,
+});
+
+const interests = [
+  ["indoor", "Indoor plants"],
+  ["outdoor", "Outdoor plants"],
+  ["flowering", "Flowering plants"],
+  ["succulents", "Succulents"],
+] as const;
 
 export default function ProfileForm({ user, token }: { user: AuthUser; token: string }) {
   const { updateUser } = useAuth();
@@ -57,10 +74,30 @@ export default function ProfileForm({ user, token }: { user: AuthUser; token: st
         {emailChanged && (
           <FormField id="profilePassword" label="Current password" type="password" autoComplete="current-password" hint="Needed to change your email." error={errors.currentPassword?.message} {...register("currentPassword")} />
         )}
-        <label className="mb-5 flex items-start gap-2.5 text-sm text-muted">
-          <input type="checkbox" className="mt-1 size-4 accent-solid" {...register("careNotes")} />
-          I am interested in seasonal plant care notes and new arrivals.
-        </label>
+        <fieldset className="mt-7 border-t border-line pt-5">
+          <legend className="font-display text-2xl text-forest">Plant interests</legend>
+          <p className="mt-1 text-sm text-muted">Choose the kinds of plants you would like Plantify to make more relevant in future shopping experiences.</p>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {interests.map(([value, label]) => <label key={value} className="flex items-center gap-2.5 rounded-md border border-line px-3 py-2.5 text-sm text-muted"><input type="checkbox" value={value} className="size-4 accent-solid" {...register("plantInterests")} />{label}</label>)}
+          </div>
+          {errors.plantInterests?.message && <p className="mt-1.5 text-sm text-danger">{errors.plantInterests.message}</p>}
+        </fieldset>
+        <fieldset className="mt-7 border-t border-line pt-5">
+          <legend className="font-display text-2xl text-forest">Shopping preferences</legend>
+          <p className="mt-1 text-sm text-muted">These optional preferences are saved for future personalised plant discovery. They do not change your care schedules.</p>
+          <label htmlFor="preferredLight" className="mb-1.5 mt-4 block text-sm font-semibold text-forest">Preferred light conditions</label>
+          <select id="preferredLight" className="field" {...register("preferredLight")}>
+            <option value="">No preference</option><option value="low">Low light</option><option value="indirect">Indirect light</option><option value="bright">Bright light</option><option value="full sun">Full sun</option>
+          </select>
+          <label className="mt-4 flex items-start gap-2.5 text-sm text-muted"><input type="checkbox" className="mt-1 size-4 accent-solid" {...register("petFriendlyOnly")} />Show pet-friendly plants when personalised shopping is available.</label>
+        </fieldset>
+        <fieldset className="mt-7 border-t border-line pt-5">
+          <legend className="font-display text-2xl text-forest">Communication preferences</legend>
+          <p className="mt-1 text-sm text-muted">Optional care notes and new-arrival updates. Account and order messages are always separate.</p>
+          <label className="mt-4 flex items-start gap-2.5 text-sm text-muted"><input type="checkbox" className="mt-1 size-4 accent-solid" {...register("careNotes")} />I would like seasonal plant-care notes and new-arrival updates.</label>
+          <label className="mt-4 flex items-start gap-2.5 text-sm text-muted"><input type="checkbox" className="mt-1 size-4 accent-solid" {...register("careReminders")} />Show in-app reminders when my configured plant care is due.</label>
+          <label className="mt-4 flex items-start gap-2.5 text-sm text-muted"><input type="checkbox" className="mt-1 size-4 accent-solid" {...register("orderNotifications")} />Show in-app updates about my order status.</label>
+        </fieldset>
         {errors.root && (
           <p role="alert" className="mb-4 text-sm text-danger">
             {errors.root.message}

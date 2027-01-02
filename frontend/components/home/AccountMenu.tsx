@@ -149,10 +149,10 @@ export default function AccountMenu({ buttonClassName, onOpenSaved, children }: 
                 </Link>
               )}
               <Link href="/dashboard" onClick={close} className={itemClass}>
-                <ItemContent icon="leaf">My dashboard</ItemContent>
+                <ItemContent icon="leaf">My Account</ItemContent>
               </Link>
               <Link href="/orders" onClick={close} className={itemClass}>
-                <ItemContent icon="box">My orders</ItemContent>
+                <ItemContent icon="box">My Orders</ItemContent>
               </Link>
               <Link href="/settings" onClick={close} className={itemClass}>
                 <ItemContent icon="sliders">Settings</ItemContent>
@@ -160,17 +160,21 @@ export default function AccountMenu({ buttonClassName, onOpenSaved, children }: 
             </>
           ) : (
             <>
-              <Link href="/login" onClick={close} className={itemClass}>
-                <ItemContent icon="signIn">Sign in</ItemContent>
+              <div className="px-3 pb-3 pt-2">
+                <p className="font-semibold text-forest">Welcome to Plantify</p>
+                <p className="mt-1 text-xs leading-5 text-muted">Sign in or create an account to manage your plants and orders.</p>
+              </div>
+              <Link href="/register" onClick={close} className="flex min-h-11 w-full items-center justify-center rounded-lg bg-solid px-3 text-sm font-semibold text-white transition-colors hover:bg-solid-hover hover:text-on-solid-hover">
+                Create an Account
               </Link>
-              <Link href="/register" onClick={close} className={itemClass}>
-                <ItemContent icon="userPlus">Create an account</ItemContent>
+              <Link href="/login" onClick={close} className="mt-1 flex min-h-11 w-full items-center justify-center rounded-lg border border-forest px-3 text-sm font-semibold text-forest transition-colors hover:bg-tint">
+                Sign In
               </Link>
             </>
           )}
           <div className="mt-2 border-t border-line pt-2">
             <button type="button" onClick={run(onOpenSaved)} className={itemClass}>
-              <ItemContent icon="heart">Saved plants{saved.length > 0 && ` (${saved.length})`}</ItemContent>
+              <ItemContent icon="heart">Wishlist{saved.length > 0 && ` (${saved.length})`}</ItemContent>
             </button>
             <button type="button" onClick={run(toggleDarkMode)} className={itemClass}>
               <ItemContent icon={darkMode ? "sun" : "moon"}>{darkMode ? "Switch to light theme" : "Switch to dark theme"}</ItemContent>
