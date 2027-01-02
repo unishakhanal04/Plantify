@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useToast } from "../../contexts/ToastContext";
 import { formatDate } from "../../lib/format";
 import { orderService } from "../../services/dashboard.service";
+import { plantService } from "../../services/dashboard.service";
+import { NewPlant } from "../../types/dashboard.types";
 import { Order, PaymentMethod } from "../../types/dashboard.types";
 import AuthGate from "../auth/AuthGate";
 import Button, { buttonClass } from "../common/Button";
@@ -12,13 +15,17 @@ import ShopFrame from "../common/ShopFrame";
 import { orderStatusLabel } from "../dashboard/RecentOrders";
 import OrderLines from "./OrderLines";
 import OrderTotals from "./OrderTotals";
+import OrderTimeline from "./OrderTimeline";
+import AddPlantDialog from "../dashboard/AddPlantDialog";
 
 const paymentLabel: Record<PaymentMethod, string> = { "cash-on-delivery": "Cash on Delivery" };
 
 function OrderDetails({ id, token, justPlaced }: { id: string; token: string; justPlaced: boolean }) {
+  const toast = useToast();
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [plantToAdd, setPlantToAdd] = useState<{ productSlug: string; name: string } | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -58,6 +65,12 @@ function OrderDetails({ id, token, justPlaced }: { id: string; token: string; ju
   const { address } = order;
   // An old confirmation link must not say thank you for an order that was since cancelled.
   const confirming = justPlaced && order.status === "processing";
+  const purchasedPlants = order.items.filter((item) => item.productSlug).filter((item, index, items) => items.findIndex((candidate) => candidate.productSlug === item.productSlug) === index);
+  const addPurchasedPlant = async (data: NewPlant) => {
+    const plant = await plantService.addPlant(token, data);
+    setPlantToAdd(null);
+    toast.success(`${plant.name} was added to My Plants.`);
+  };
 
   return (
     <>
@@ -76,6 +89,20 @@ function OrderDetails({ id, token, justPlaced }: { id: string; token: string; ju
           `Placed on ${formatDate(order.placedAt)}`
         )}
       </p>
+
+      {confirming && purchasedPlants.length > 0 && (
+        <section aria-labelledby="care-start-title" className="mt-8 rounded-lg border border-line bg-tint p-6">
+          <h2 id="care-start-title" className="font-display text-2xl text-forest">Start caring for your new plants</h2>
+          <p className="mt-1 text-sm text-muted">Add a purchased plant to My Plants when you are ready. We will ask for its room and personal care schedule.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {purchasedPlants.map((item) => (
+              <Button key={item.productSlug} variant="outline" onClick={() => setPlantToAdd({ productSlug: item.productSlug!, name: item.name })}>
+                Add {item.name}
+              </Button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_350px]">
         <section aria-labelledby="items-title" className="rounded-sm bg-surface p-6">
@@ -136,6 +163,10 @@ function OrderDetails({ id, token, justPlaced }: { id: string; token: string; ju
         </section>
       </div>
 
+      <div className="mt-8">
+        <OrderTimeline status={order.status} />
+      </div>
+
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/orders" className={buttonClass()}>
           View My Orders
@@ -144,6 +175,7 @@ function OrderDetails({ id, token, justPlaced }: { id: string; token: string; ju
           Continue Shopping
         </Link>
       </div>
+      <AddPlantDialog open={plantToAdd !== null} onClose={() => setPlantToAdd(null)} onAdd={addPurchasedPlant} token={token} prefill={plantToAdd ?? undefined} />
     </>
   );
 }
