@@ -5,6 +5,7 @@ const whole = (min: number, max: number) =>
 
 export const plantSchema = z.object({
   productSlug: z.string(),
+  nickname: z.string().trim().max(40, "Use 40 characters or fewer."),
   name: z.string().trim().min(1, "Enter a name.").max(60, "Use 60 characters or fewer."),
   room: z.string().trim().min(1, "Enter a room.").max(40, "Use 40 characters or fewer."),
   light: z.string().min(1),

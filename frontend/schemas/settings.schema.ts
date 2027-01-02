@@ -7,6 +7,11 @@ export const profileSchema = z.object({
   careNotes: z.boolean(),
   /** Only asked for when the email address changes. The server checks it. */
   currentPassword: z.string(),
+  plantInterests: z.array(z.enum(["indoor", "outdoor", "flowering", "succulents"])).max(4),
+  preferredLight: z.enum(["", "low", "indirect", "bright", "full sun"]),
+  petFriendlyOnly: z.boolean(),
+  careReminders: z.boolean(),
+  orderNotifications: z.boolean(),
 });
 
 export type ProfileFormData = z.infer<typeof profileSchema>;

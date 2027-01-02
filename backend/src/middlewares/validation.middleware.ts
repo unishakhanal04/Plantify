@@ -2,7 +2,9 @@ import { NextFunction, Request, Response } from "express";
 import { isValidObjectId } from "mongoose";
 import { HttpException } from "../exceptions/http-exception";
 import { CartLine } from "../types/cart.type";
+import { RESET_LINK_ERROR } from "../utils/password-reset.util";
 import { CARE_KINDS, CareKind, CreatePlantDTO } from "../types/plant.type";
+import { LIGHT_PREFERENCES, PLANT_INTERESTS, PlantInterest, LightPreference } from "../types/user.type";
 
 type Errors = Record<string, string>;
 
@@ -48,12 +50,17 @@ export const validateRegister = (req: Request, _res: Response, next: NextFunctio
 };
 
 export const validateProfile = (req: Request, _res: Response, next: NextFunction) => {
-  const { fullName, email, careNotes, currentPassword } = (req.body ?? {}) as Record<string, unknown>;
+  const { fullName, email, careNotes, currentPassword, plantInterests, preferredLight, petFriendlyOnly, careReminders, orderNotifications } = (req.body ?? {}) as Record<string, unknown>;
   const errors: Errors = {};
 
   const name = typeof fullName === "string" ? fullName.trim() : "";
   if (name.length < 2 || name.length > 80) errors.fullName = "Full name must be 2 to 80 characters.";
   if (!isValidEmail(email)) errors.email = "Enter a valid email address.";
+  if (!Array.isArray(plantInterests) || plantInterests.length > 4 || plantInterests.some((value) => !PLANT_INTERESTS.includes(value as PlantInterest))) errors.plantInterests = "Choose up to four valid plant interests.";
+  if (preferredLight !== undefined && preferredLight !== "" && !LIGHT_PREFERENCES.includes(preferredLight as LightPreference)) errors.preferredLight = "Choose a valid light preference.";
+  if (typeof petFriendlyOnly !== "boolean") errors.petFriendlyOnly = "Choose whether you prefer pet-friendly plants.";
+  if (typeof careReminders !== "boolean") errors.careReminders = "Choose whether to receive plant-care reminders.";
+  if (typeof orderNotifications !== "boolean") errors.orderNotifications = "Choose whether to receive order notifications.";
   if (Object.keys(errors).length > 0) return fail(next, errors);
 
   req.body = {
@@ -61,6 +68,11 @@ export const validateProfile = (req: Request, _res: Response, next: NextFunction
     email: normaliseEmail(email as string),
     careNotes: careNotes === true,
     currentPassword: typeof currentPassword === "string" ? currentPassword : "",
+    plantInterests: (plantInterests as PlantInterest[]).slice(),
+    ...(typeof preferredLight === "string" && preferredLight && { preferredLight: preferredLight as LightPreference }),
+    petFriendlyOnly: petFriendlyOnly === true,
+    careReminders: careReminders === true,
+    orderNotifications: orderNotifications !== false,
   };
   next();
 };
@@ -77,6 +89,23 @@ export const validatePasswordChange = (req: Request, _res: Response, next: NextF
   next();
 };
 
+export const validateForgotPassword = (req: Request, _res: Response, next: NextFunction) => {
+  const { email } = (req.body ?? {}) as Record<string, unknown>;
+  if (!isValidEmail(email)) return fail(next, { email: "Enter a valid email address." });
+
+  req.body = { email: normaliseEmail(email) };
+  next();
+};
+
+export const validateResetPassword = (req: Request, _res: Response, next: NextFunction) => {
+  const { token, newPassword } = (req.body ?? {}) as Record<string, unknown>;
+  if (typeof token !== "string" || !/^[\w-]{43}$/.test(token)) return fail(next, { token: RESET_LINK_ERROR });
+  if (!isValidNewPassword(newPassword)) return fail(next, { newPassword: "Password must be 8 to 72 characters." });
+
+  req.body = { token, newPassword };
+  next();
+};
+
 export const validateLogin = (req: Request, _res: Response, next: NextFunction) => {
   const { email, password } = (req.body ?? {}) as Record<string, unknown>;
   const errors: Errors = {};
@@ -89,9 +118,12 @@ export const validateLogin = (req: Request, _res: Response, next: NextFunction) 
   next();
 };
 
+// The same rule as the form (Zod's email check), so both accept the same addresses.
+const NEWSLETTER_EMAIL = /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/;
+
 export const validateNewsletter = (req: Request, _res: Response, next: NextFunction) => {
   const { email } = (req.body ?? {}) as Record<string, unknown>;
-  if (!isValidEmail(email)) return fail(next, { email: "Enter a valid email address." });
+  if (!isValidEmail(email) || !NEWSLETTER_EMAIL.test(email.trim())) return fail(next, { email: "Enter a valid email address." });
 
   req.body = { email: normaliseEmail(email) };
   next();
@@ -123,6 +155,7 @@ export const validatePlant = (req: Request, _res: Response, next: NextFunction) 
     lastWateredAt: new Date(typeof body.lastWateredAt === "string" ? body.lastWateredAt : NaN),
     mist: body.mist === true,
     rotate: body.rotate === true,
+    ...(typeof body.nickname === "string" && body.nickname.trim() && { nickname: body.nickname.trim().slice(0, 40) }),
     ...(typeof body.productSlug === "string" && body.productSlug && { productSlug: body.productSlug }),
   };
   // One day of slack covers a phone or laptop clock that runs ahead.

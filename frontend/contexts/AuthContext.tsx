@@ -31,6 +31,13 @@ const isSession = (value: unknown): value is AuthSession | null => {
 
 const sessionStore = createLocalStore<AuthSession | null>("plantify-session", null, isSession);
 
+// Cart and wishlist are browser-local rather than account records. Clear them when
+// a session ends so a second person using the same device cannot see private data.
+const clearPrivateBrowserData = () => {
+  clearCart();
+  clearWishlist();
+};
+
 const noSubscription = () => () => {};
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -52,7 +59,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (isCurrent()) sessionStore.update({ token, user });
       })
       .catch((error) => {
-        if (isCurrent() && error instanceof ApiError && error.status === 401) sessionStore.set(null);
+        if (isCurrent() && error instanceof ApiError && error.status === 401) {
+          sessionStore.set(null);
+          clearPrivateBrowserData();
+        }
       });
   }, [token]);
 
@@ -69,8 +79,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       },
       logout: () => {
         sessionStore.set(null);
-        clearCart();
-        clearWishlist();
+        clearPrivateBrowserData();
       },
     }),
     [session, ready]

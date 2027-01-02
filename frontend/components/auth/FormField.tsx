@@ -32,7 +32,7 @@ export default function FormField({ id, label, action, hint, error, type = "text
           type={isPassword && visible ? "text" : type}
           aria-invalid={Boolean(error)}
           aria-describedby={message ? `${id}-message` : undefined}
-          className={`field placeholder:text-muted ${isPassword ? "!pr-12" : ""}`}
+          className={`field text-left [direction:ltr] placeholder:text-muted ${isPassword ? "!pr-12" : ""}`}
           {...props}
         />
         {isPassword && (
