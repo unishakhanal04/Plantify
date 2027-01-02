@@ -11,7 +11,7 @@ export default function SeasonalTip() {
   const tip = month >= 10 || month <= 1 ? tips.winter : tips.growing;
 
   return (
-    <section aria-labelledby="tip-title" className="overflow-hidden rounded-lg bg-tint">
+    <section aria-labelledby="tip-title" className="overflow-hidden rounded-lg border border-line bg-tint shadow-[0_8px_24px_-20px_rgb(48_43_61_/_0.45)]">
       <div className="relative h-48">
         <Image src="/images/watering.jpg" alt="" fill sizes="(min-width: 1024px) 350px, 100vw" className="object-cover" />
       </div>

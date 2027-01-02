@@ -18,7 +18,7 @@ const itemsText = (order: Order) =>
 
 export default function RecentOrders({ orders }: { orders: Order[] }) {
   return (
-    <section id="orders" aria-labelledby="orders-title">
+    <section id="orders" aria-labelledby="orders-title" className="scroll-mt-28">
       <div className="mb-4 flex items-baseline justify-between gap-4">
         <h2 id="orders-title" className="font-display text-2xl text-forest">
           Recent Orders
@@ -30,8 +30,8 @@ export default function RecentOrders({ orders }: { orders: Order[] }) {
       {orders.length === 0 ? (
         <p className="rounded-lg bg-surface p-6 text-muted">You have no orders yet. They will appear here after you buy something.</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg">
-          <table className="w-full min-w-[620px] text-left text-sm">
+        <div className="overflow-x-auto rounded-lg border border-line">
+          <table className="w-full min-w-[620px] bg-surface text-left text-sm">
             <thead className="text-xs text-muted">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">Order</th>
