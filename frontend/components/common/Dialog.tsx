@@ -8,6 +8,8 @@ interface DialogProps {
   onClose: () => void;
   title: string;
   variant?: "drawer" | "modal" | "message";
+  showHeader?: boolean;
+  className?: string;
   children: React.ReactNode;
 }
 
@@ -18,7 +20,7 @@ const variants = {
 };
 
 /** Native <dialog>: the browser handles focus trapping, Escape and focus return. */
-export default function Dialog({ open, onClose, title, variant = "drawer", children }: DialogProps) {
+export default function Dialog({ open, onClose, title, variant = "drawer", showHeader = true, className = "", children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -39,16 +41,18 @@ export default function Dialog({ open, onClose, title, variant = "drawer", child
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className={`bg-page text-ink ${variants[variant]}`}
+      className={`bg-page text-ink ${variants[variant]} ${className}`}
     >
       {open && (
         <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between border-b border-line px-6 py-4">
-            <h2 className="font-display text-2xl text-forest">{title}</h2>
-            <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 grid size-11 place-items-center text-forest">
-              <Icon name="close" />
-            </button>
-          </div>
+          {showHeader && (
+            <div className="flex items-center justify-between border-b border-line px-6 py-4">
+              <h2 className="font-display text-2xl text-forest">{title}</h2>
+              <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 grid size-11 place-items-center text-forest">
+                <Icon name="close" />
+              </button>
+            </div>
+          )}
           {children}
         </div>
       )}

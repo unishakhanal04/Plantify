@@ -11,10 +11,10 @@ export default function WishlistDrawer({ open, onClose }: { open: boolean; onClo
   const { items, toggle } = useWishlist();
 
   return (
-    <Dialog open={open} onClose={onClose} title="Saved plants">
+    <Dialog open={open} onClose={onClose} title="Wishlist">
       {items.length === 0 ? (
         <div className="p-6">
-          <p className="mb-6 text-muted">Nothing saved yet. Open a plant and choose “Save for later” to keep it here.</p>
+          <p className="mb-6 text-muted">No products saved yet. Browse the shop and choose “Save for later” to keep plants you may want to purchase here.</p>
           <Button onClick={onClose}>Keep browsing</Button>
         </div>
       ) : (
